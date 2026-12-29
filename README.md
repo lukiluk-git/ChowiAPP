@@ -1,2 +1,0 @@
-# ChowiAPP
-APP de eccomerce

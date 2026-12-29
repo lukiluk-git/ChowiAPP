@@ -328,8 +328,15 @@ body[data-view=tienda] .layout{display:none!important}
 .tabs-s button.on{background:var(--grad);color:#fff;border-color:transparent}
 .tabs-s small{opacity:.8;font-weight:600;margin-left:3px}
 .adm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut);background:color-mix(in srgb,var(--brand) 10%,var(--card));border:1px dashed var(--brand);border-radius:14px;padding:9px 12px}
-.tgrid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:14px}
-@media(min-width:700px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.tgrid{overflow:hidden;padding:4px 2px 14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.ttrack{display:flex;gap:14px;will-change:transform}
+.ttrack>.pc{flex:0 0 var(--w,44%);min-width:0}
+.tgrid img{-webkit-user-drag:none;pointer-events:none}
+@media(min-width:700px){.ttrack>.pc{flex-basis:230px}}
+.rowh{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--mut);font-weight:600;margin:-6px 2px -6px}
+.rowh .arr{display:flex;gap:8px}.rowh .arr button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1}
+@media(hover:hover){}
+.rowh .arr button:disabled{opacity:.35}
 .pc{display:grid;gap:6px;align-content:start;text-align:left;padding:10px;border-radius:20px;background:var(--card);border:1px solid transparent;cursor:pointer;color:var(--ink);font:inherit}
 .pc.sombra{box-shadow:var(--sh)}.pc.borde{border-color:var(--line)}.pc.plano{background:transparent;padding:4px}
 .pc.off{opacity:.55}.pc.slot{border:2px dashed var(--line);background:transparent;box-shadow:none;color:var(--mut)}
@@ -363,9 +370,33 @@ body[data-view=tienda] .layout{display:none!important}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(max-width:420px){.vrow{grid-template-columns:1fr 1fr}.vrow .ibtn{grid-column:2;justify-self:end}}
 
+/* v9: marca, fondos propios, turnos */
+.mark.img{background:#fff}.mark img{width:30px;height:30px;object-fit:contain;display:block;border-radius:6px}
+.bgs button.mio{background-size:cover;background-position:center;position:relative}.bgs button.add{border:2px dashed var(--line);background:var(--soft)}
+.bgs .del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.75);color:#fff;font-style:normal;display:grid;place-items:center;font-size:15px;line-height:1}
+.logoprev{width:64px;height:64px;border-radius:16px;background:var(--grad);display:grid;place-items:center;flex:0 0 64px}.logoprev img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:10px}.logoprev svg{width:34px;height:34px}
+.vista2{display:none;max-width:760px;margin:0 auto;padding:14px 14px 130px}
+body[data-view=turnos] .vista2{display:grid;gap:12px;align-content:start}
+body[data-view=turnos] .layout{display:none!important}
+.week{justify-content:space-between}.week button{flex:1 1 0;padding:8px 4px;border-radius:14px;line-height:1.15;font-size:12px;position:relative}.week button b{display:block;font-size:17px}.week button small{position:absolute;top:2px;right:5px;background:var(--brand);color:#fff;border-radius:99px;padding:0 5px;font-size:10px}.week button.on small{background:#fff;color:var(--brand)}
+.week button.nav{flex:0 0 34px;font-size:20px;padding:6px 0}
+.tn{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start}.tn .th{display:grid;justify-items:center;background:var(--soft);border-radius:14px;padding:8px 4px}.tn .th b{font-size:18px}.tn .th small{color:var(--mut);font-size:11px}
+.tn .tb{display:grid;gap:3px;font-size:13.5px;color:var(--mut)}.tn .tb>b{color:var(--ink);font-size:16px}.tn.ok{opacity:.6}.tn.cancel{opacity:.45;text-decoration:line-through}
+.tn .row{margin-top:6px;flex-wrap:wrap}.warn{color:#b45309;font-weight:700;font-size:12px}
+
+/* v10: dos mundos — cliente (solo catálogo) y administrador */
+body[data-rol=cli] .bar-r,body[data-rol=cli] .dock{display:none!important}
+body[data-rol=cli]{padding-bottom:0!important}
+body[data-rol=cli] .cartbar{bottom:calc(14px + env(safe-area-inset-bottom))}
+.adm-link{text-align:center;padding:6px 0 0}.adm-link button{border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:600;padding:8px 12px;opacity:.75}.adm-link svg{width:13px;height:13px;vertical-align:-2px}
+.mapbar{margin:0 0 10px;gap:8px}
+.map.osc{background:#0b1220}.map.osc .attr,.map.osc .mnote{background:rgba(15,23,42,.8);color:#cbd5e1}
+
+.vers{display:block;color:var(--mut);font-size:11px;opacity:.7;text-align:center;padding-top:6px}
+
 </style>
 </head>
-<body data-view="entregas">
+<body data-view="tienda" data-rol="cli">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -390,10 +421,11 @@ body[data-view=tienda] .layout{display:none!important}
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
 <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 </defs></svg>
 
 <header class="bar">
- <div class="logo"><div class="mark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.3 3.2 9.6 6 12 2.6 14.4 6l3.3-2.8v7.1a5.7 5.7 0 0 1-11.4 0Z"/><path d="M11.2 15.5h1.6V22h-1.6Z"/><path d="M11.4 19.6C8.2 19.8 6 18.3 5.3 15c3.2-.1 5.4 1.3 6.1 4.6Z"/><path d="M12.6 18.6c.7-3.2 2.9-4.6 6.1-4.5-.7 3.200-2.900 4.700-6.100 4.500Z"/></svg></div><div><b>Reparto</b><small>San Carlos de Bariloche</small></div></div>
+ <div class="logo"><div class="mark" id="mkMark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6.3 3.2 9.6 6 12 2.6 14.4 6l3.3-2.8v7.1a5.7 5.7 0 0 1-11.4 0Z"/><path d="M11.2 15.5h1.6V22h-1.6Z"/><path d="M11.4 19.6C8.2 19.8 6 18.3 5.3 15c3.2-.1 5.4 1.3 6.1 4.6Z"/><path d="M12.6 18.6c.7-3.2 2.9-4.6 6.1-4.5-.7 3.200-2.900 4.700-6.100 4.500Z"/></svg></div><div><b id="mkNom">Reparto</b><small id="mkSub">San Carlos de Bariloche</small></div></div>
  <div class="bar-r">
   <button id="micTop" class="ibtn" aria-label="Dictar un cambio durante el recorrido" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg></button>
   <button id="pill" class="pill" aria-label="Estado de Google Maps"><i></i><span id="pillT">Iniciando…</span></button>
@@ -446,6 +478,7 @@ body[data-view=tienda] .layout{display:none!important}
   <div id="kpis" class="kpis"></div>
   <div class="card" id="mapaCard">
    <div class="h"><h2>Recorrido</h2><div class="row"><button class="btn sm" id="bReplan"><svg class="i"><use href="#i-target"/></svg>Recalcular desde acá</button></div></div>
+   <div class="row mapbar"><button class="btn sm" id="bCapa" aria-label="Cambiar de mapa">Mapa: Calles</button><button class="btn sm" id="bGps" aria-label="Mostrar mi ubicación (GPS)"><svg class="i"><use href="#i-target"/></svg>Mi ubicación</button></div>
    <div id="map" class="map" role="img" aria-label="Mapa del recorrido"></div>
    <div id="resumen" class="sub" style="margin-top:10px"></div>
   </div>
@@ -457,14 +490,16 @@ body[data-view=tienda] .layout{display:none!important}
  </section>
 </div>
 
+<main id="turnos" class="vista2" aria-label="Turnos"></main>
 <main id="tienda" class="tienda" aria-label="Tienda"></main>
-<input type="file" id="tFile" accept="image/*" hidden><input type="file" id="tCam" accept="image/*" capture="environment" hidden><input type="file" id="tJson" accept="application/json,.json" hidden>
+<input type="file" id="tLogo" accept="image/*" hidden><input type="file" id="fFondo" accept="image/*" hidden><input type="file" id="tFile" accept="image/*" hidden><input type="file" id="tCam" accept="image/*" capture="environment" hidden><input type="file" id="tJson" accept="application/json,.json" hidden>
 <div id="tModal" class="modal" aria-hidden="true"><div class="sheet" id="tSheet" role="dialog" aria-label="Tienda"></div></div>
 
 <nav class="dock" aria-label="Secciones">
  <button data-view="entregas" class="on"><svg class="i"><use href="#i-list"/></svg>Reparto</button>
  <button data-view="ruta"><svg class="i"><use href="#i-route"/></svg>Ruta<span class="cnt" id="dockCnt" hidden></span></button>
  <button data-view="tienda"><svg class="i"><use href="#i-bag"/></svg>Tienda<span class="cnt" id="dockT" hidden></span></button>
+<button data-view="turnos" id="dockUb" hidden><svg class="i"><use href="#i-cal"/></svg><span id="dockUn">Turnos</span><span class="cnt" id="dockU" hidden></span></button>
 </nav>
 
 <div id="agModal" class="modal" aria-hidden="true">
@@ -750,7 +785,7 @@ async function conectar(){if(G)return true;
  try{gEstado='conectando';pill();await cargarGoogle(k);gEstado='ok';gMotivo='';pill();return true}
  catch(e){gEstado='error';gMotivo=String(e.message||e);G=null;pill();return false}}
 function motorTxt(){if(gEstado==='ok'&&(!RES||RES.motor==='google'))return'google';if(RES)return RES.motor==='local'?'local':RES.motor;return navigator.onLine===false?'local':'osm'}
-function pill(){const p=$('pill'),t=$('pillT'),m=motorTxt();
+function pill(){pintarBarraMapa();const p=$('pill'),t=$('pillT'),m=motorTxt();
  p.className='pill '+(m==='google'?'ok':m==='osm'?'osm':gEstado==='conectando'||gEstado==='iniciando'?'':'bad');
  t.textContent=m==='google'?'Google conectado':gEstado==='conectando'?'Conectando…':m==='osm'?'Mapa libre · OpenStreetMap':'Sin conexión · aproximado';
  const mm=$('mMotor');if(mm){mm.textContent={google:'Google Maps',osm:'OpenStreetMap (calles reales)',local:'Aproximado (sin conexión)'}[m];$('mGoogle').textContent={ok:'Conectado',sinclave:'Sin clave',offline:'Sin internet',error:'Error: '+gMotivo,conectando:'Conectando…',iniciando:'…'}[gEstado]||gEstado}}
@@ -962,7 +997,7 @@ function pintarRutaTop(){const P=$('rutaTop'),O=ordenCola();let h='';
  if(P.dataset.h!==h){P.dataset.h=h;P.innerHTML=h}}
 function pintarRuta(){const R=RES;
  const hayPend=pend().length>0;$('dockCnt').hidden=!hayPend;$('dockCnt').textContent=pend().length;
- $('kpis').hidden=!R;$('mapaCard').hidden=!R;$('viajesCard').hidden=!R;pintarHero();pintarCola();pintarRutaTop();
+ $('kpis').hidden=!R;$('mapaCard').hidden=false;$('bReplan').hidden=!R;if(!R&&document.body.dataset.view==='ruta')dibujar();$('viajesCard').hidden=!R;pintarHero();pintarCola();pintarRutaTop();
  if(!R)return;
  const tot=R.viajes.reduce((n,v)=>n+v.km,0),vs=R.viajes.reduce((n,v)=>n+v.ramos,0),tarde=R.viajes.reduce((n,v)=>n+v.stops.filter(s=>s.tarde>0).length,0);
  const nHechas=S.clientes.filter(c=>c.estado==='ok').length,nPlan=R.viajes.reduce((n,v)=>n+v.stops.length,0);
@@ -979,10 +1014,32 @@ function pintarRuta(){const R=RES;
 
 /* ---------- mapa: Google si hay; si no, esquema propio ---------- */
 function ruta(req){return new Promise(ok=>{try{new G.DirectionsService().route(req,(r,st)=>ok(st==='OK'?r:null))}catch{ok(null)}})}
+const CAPAS={osm:['Calles','https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap',19],claro:['Claro','https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png','© OpenStreetMap © CARTO',19],sat:['Satélite','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','© Esri',18],topo:['Relieve','https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png','© OpenTopoMap',17],oscuro:['Oscuro','https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png','© OpenStreetMap © CARTO',19]};
+let capaSel='';try{capaSel=localStorage.getItem('reparto-capa')||''}catch{}
+const capasOk=()=>{const o=['osm','claro','sat','topo','oscuro'];if(G&&gEstado==='ok')o.unshift('google');return o};
+function capaActual(){const o=capasOk();if(o.includes(capaSel))return capaSel;return o[0]==='google'&&RES&&RES.motor==='google'?'google':'osm'}
+const capaTxt=c=>c==='google'?'Google':CAPAS[c][0];
+function pintarBarraMapa(){const b=$('bCapa');if(b)b.textContent='Mapa: '+capaTxt(capaActual())}
+const BARILOCHE={lat:-41.1335,lng:-71.3103};
 async function dibujar(){
- if(!RES){const el=$('map');if(el)el.innerHTML='';return}
- if(G&&RES.motor==='google')try{await dibujarGoogle();return}catch(e){console.error(e);gMotivo='No se pudo dibujar el mapa de Google.'}
+ pintarBarraMapa();
+ if(!RES){await mapaBase();return}
+ if(capaActual()==='google'&&G&&RES.motor==='google')try{await dibujarGoogle();return}catch(e){console.error(e);gMotivo='No se pudo dibujar el mapa de Google.'}
  await mapaLibre()}
+async function mapaBase(){const c=S.cfg.depotLL||miPos||BARILOCHE;
+ if(capaActual()==='google'&&G)try{const el=$('map');if(!map||!el.firstChild||el.querySelector('.tiles')){OSMM.el=null;el.innerHTML='';map=new G.Map(el,{center:c,zoom:13,mapTypeControl:false,streetViewControl:false,fullscreenControl:true});posMarker=null;trackPos()}return}catch{}
+ osmMostrar([],S.cfg.depotLL?[{ll:S.cfg.depotLL,label:'D',dep:true}]:[],osmOk(),c)}
+function cambiarCapa(){const o=capasOk(),i=o.indexOf(capaActual());capaSel=o[(i+1)%o.length];try{localStorage.setItem('reparto-capa',capaSel)}catch{}pintarBarraMapa();
+ const g=capaSel==='google';
+ if(g||!OSMM.el)return dibujar();
+ const C=CAPAS[capaSel];OSMM.tiles.forEach(i=>i.remove());OSMM.tiles=new Map();const at=OSMM.el.querySelector('.attr');if(at)at.textContent=C[2];OSMM.el.classList.toggle('osc',capaSel==='oscuro');pintarOSM()}
+let miAcc=0;
+function centrarGPS(){if(!miPos)return;if(OSMM.el){OSMM.z=Math.max(OSMM.z,15);OSMM.cx=mx(miPos.lng,OSMM.z);OSMM.cy=my(miPos.lat,OSMM.z);OSMM.moved=true;OSMM.tiles.forEach(i=>i.remove());OSMM.tiles=new Map();OSMM.me=miPos;pintarOSM()}else if(map&&G){map.setCenter(miPos);if(map.getZoom()<15)map.setZoom(15)}}
+function irGPS(){if(!navigator.geolocation)return toast('Este teléfono no tiene GPS disponible.');
+ const b=$('bGps');if(b)b.disabled=true;toast('Buscando tu ubicación…');
+ navigator.geolocation.getCurrentPosition(p=>{if(b)b.disabled=false;miPos={lat:p.coords.latitude,lng:p.coords.longitude};miAcc=p.coords.accuracy||0;trackPos(true);centrarGPS();toast('Estás acá.')},
+  e=>{if(b)b.disabled=false;toast(e&&e.code===1?'Permiso de ubicación denegado. Habilitalo en los ajustes del navegador (candado de la barra) y probá de nuevo.':'No se pudo obtener la ubicación. Probá al aire libre o con el GPS prendido.')},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})}
+
 async function dibujarGoogle(){
  const el=$('map');if(!map||!el.firstChild||el.querySelector('.tiles')){OSMM.el=null;el.innerHTML='';map=new G.Map(el,{center:RES.dep,zoom:13,mapTypeControl:false,streetViewControl:false,fullscreenControl:true});posMarker=null;trackPos()}
  overlays.forEach(o=>o.setMap&&o.setMap(null));overlays=[];
@@ -999,8 +1056,8 @@ async function dibujarGoogle(){
   if(!(vi===RES.viajes.length-1&&S.cfg.vuelve===false)){const rv=await ruta({origin:prev,destination:RES.dep,travelMode:'DRIVING',region:'AR'});
    if(rv)overlays.push(new G.DirectionsRenderer({map,directions:rv,suppressMarkers:true,preserveViewport:true,polylineOptions:{strokeColor:color,strokeOpacity:.35,strokeWeight:4}}))}}
  map.fitBounds(lim)}
-function trackPos(){if(watchId!=null||!navigator.geolocation||!S.cfg.gps)return;
- try{watchId=navigator.geolocation.watchPosition(p=>{miPos={lat:p.coords.latitude,lng:p.coords.longitude};if(OSMM.el){OSMM.me=miPos;pintarOSM();return}if(!map||!G)return;
+function trackPos(force){if(watchId!=null||!navigator.geolocation||(!S.cfg.gps&&!force))return;
+ try{watchId=navigator.geolocation.watchPosition(p=>{miPos={lat:p.coords.latitude,lng:p.coords.longitude};miAcc=p.coords.accuracy||0;if(OSMM.el){OSMM.me=miPos;pintarOSM();return}if(!map||!G)return;
   if(!posMarker)posMarker=new G.Marker({map,position:miPos,title:'Estás acá',icon:{path:G.SymbolPath.CIRCLE,scale:8,fillColor:'#1a73e8',fillOpacity:1,strokeColor:'#fff',strokeWeight:3},zIndex:999});else posMarker.setPosition(miPos)},()=>{},{enableHighAccuracy:true,maximumAge:10000})}catch{}}
 /* ---------- mapa libre: teselas de OpenStreetMap + ruta de OSRM (sin clave). Sin internet queda el esquema de puntos y líneas ---------- */
 const OSMM={el:null,z:13,cx:0,cy:0,w:0,h:0,lines:[],marks:[],me:null,tiles:new Map(),moved:false};
@@ -1024,16 +1081,17 @@ async function mapaLibre(){const lines=[],marks=[];let online=osmOk();
   lines.push({pts:geom.map(g=>({lat:g[1],lng:g[0]})),color,dash:!online});
   v.stops.forEach((s,i)=>marks.push({ll:s.c.ll,label:String(i+1),color,nombre:s.c.nombre}))}
  osmMostrar(lines,marks,online)}
-function osmMostrar(lines,marks,online){const el=$('map');map=null;overlays=[];posMarker=null;OSMM.el=el;OSMM.tiles=new Map();OSMM.moved=false;OSMM.lines=lines;OSMM.marks=marks;OSMM.me=miPos;
- el.innerHTML='<div class="tiles"></div><svg class="ov"></svg><div class="mctl"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo el recorrido">⤢</button></div><div class="attr">© OpenStreetMap</div>'+(online?'':'<div class="mnote">Sin conexión: esquema aproximado</div>');
+function osmMostrar(lines,marks,online,centro){const el=$('map');map=null;overlays=[];posMarker=null;OSMM.el=el;OSMM.tiles=new Map();OSMM.moved=false;OSMM.lines=lines;OSMM.marks=marks;OSMM.me=miPos;OSMM.centro=centro||null;
+ el.classList.toggle('osc',capaActual()==='oscuro');el.innerHTML='<div class="tiles"></div><svg class="ov"></svg><div class="mctl"><button data-z="1" aria-label="Acercar">+</button><button data-z="-1" aria-label="Alejar">−</button><button data-z="0" aria-label="Ver todo el recorrido">⤢</button></div><div class="attr">'+(CAPAS[capaActual()]||CAPAS.osm)[2]+'</div>'+(online?'':'<div class="mnote">Sin conexión: esquema aproximado</div>');
  osmAjustar();trackPos()}
 function osmAjustar(){const el=OSMM.el;if(!el)return;OSMM.w=el.clientWidth||600;OSMM.h=el.clientHeight||380;OSMM.moved=false;
- const P=[...OSMM.marks.map(m=>m.ll),...OSMM.lines.flatMap(l=>l.pts)],la=P.map(p=>p.lat),lo=P.map(p=>p.lng),a=Math.min(...lo),b=Math.max(...lo),c=Math.min(...la),d=Math.max(...la);
+ const P=[...OSMM.marks.map(m=>m.ll),...OSMM.lines.flatMap(l=>l.pts)];if(!P.length){OSMM.z=13;OSMM.cx=mx((OSMM.centro||BARILOCHE).lng,13);OSMM.cy=my((OSMM.centro||BARILOCHE).lat,13);return pintarOSM()}
+ const la=P.map(p=>p.lat),lo=P.map(p=>p.lng),a=Math.min(...lo),b=Math.max(...lo),c=Math.min(...la),d=Math.max(...la);
  let z=17;for(;z>8;z--){if(mx(b,z)-mx(a,z)<=OSMM.w-90&&my(c,z)-my(d,z)<=OSMM.h-90)break}
  OSMM.z=z;OSMM.cx=(mx(a,z)+mx(b,z))/2;OSMM.cy=(my(c,z)+my(d,z))/2;pintarOSM()}
 function pintarOSM(){const el=OSMM.el;if(!el)return;const{z,cx,cy,w,h}=OSMM,x0=cx-w/2,y0=cy-h/2,n=2**z,T=el.querySelector('.tiles');if(!T)return;const need=new Set();
  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++){if(ty<0||ty>=n)continue;const X=((tx%n)+n)%n,k=z+'/'+X+'/'+ty+'/'+tx;need.add(k);
-  let im=OSMM.tiles.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{im.style.display='none'};im.src='https://tile.openstreetmap.org/'+z+'/'+X+'/'+ty+'.png';T.append(im);OSMM.tiles.set(k,im)}
+  let im=OSMM.tiles.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.onerror=()=>{im.style.display='none'};im.src=(CAPAS[capaActual()]||CAPAS.osm)[1].replace('{s}','abc'[(X+ty)%3]).replace('{z}',z).replace('{x}',X).replace('{y}',ty);T.append(im);OSMM.tiles.set(k,im)}
   im.style.left=Math.round(tx*256-x0)+'px';im.style.top=Math.round(ty*256-y0)+'px'}
  for(const[k,im]of[...OSMM.tiles])if(!need.has(k)){im.remove();OSMM.tiles.delete(k)}
  const X=lng=>(mx(lng,z)-x0).toFixed(1),Y=lat=>(my(lat,z)-y0).toFixed(1);let g='';
@@ -1041,13 +1099,16 @@ function pintarOSM(){const el=OSMM.el;if(!el)return;const{z,cx,cy,w,h}=OSMM,x0=c
  for(const m of OSMM.marks){const x=X(m.ll.lng),y=Y(m.ll.lat);
   if(m.dep)g+=`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="7" fill="#0f172a" stroke="#fff" stroke-width="3"/><text x="${x}" y="${+y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">D</text>`;
   else g+=`<circle cx="${x}" cy="${y}" r="14" fill="${m.color}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${+y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${m.label}</text>`}
- if(OSMM.me)g+=`<circle cx="${X(OSMM.me.lng)}" cy="${Y(OSMM.me.lat)}" r="16" fill="#1a73e8" opacity=".2"/><circle cx="${X(OSMM.me.lng)}" cy="${Y(OSMM.me.lat)}" r="8" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`;
+ if(OSMM.me){const mpp=156543.03*Math.cos(OSMM.me.lat*Math.PI/180)/2**z,ra=Math.min(400,Math.max(16,miAcc/mpp));g+=`<circle cx="${X(OSMM.me.lng)}" cy="${Y(OSMM.me.lat)}" r="${ra.toFixed(1)}" fill="#1a73e8" opacity=".16"/>`}
+ if(OSMM.me)g+=`<circle cx="${X(OSMM.me.lng)}" cy="${Y(OSMM.me.lat)}" r="8" fill="#1a73e8" stroke="#fff" stroke-width="3"/>`;
  el.querySelector('svg.ov').innerHTML=g}
-function osmZoom(d){const z=Math.max(5,Math.min(18,OSMM.z+d));if(z===OSMM.z)return;const f=2**(z-OSMM.z);OSMM.cx*=f;OSMM.cy*=f;OSMM.z=z;OSMM.moved=true;OSMM.tiles.forEach(i=>i.remove());OSMM.tiles=new Map();pintarOSM()}
-(function(){const el=$('map');let dr=null;
- el.addEventListener('pointerdown',e=>{if(!OSMM.el||e.target.closest('.mctl'))return;dr={x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch{}});
- el.addEventListener('pointermove',e=>{if(!dr)return;OSMM.cx-=e.clientX-dr.x;OSMM.cy-=e.clientY-dr.y;dr={x:e.clientX,y:e.clientY};OSMM.moved=true;pintarOSM()});
- const fin=()=>{dr=null};el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
+function osmZoom(d){const z=Math.max(5,Math.min((CAPAS[capaActual()]||CAPAS.osm)[3],OSMM.z+d));if(z===OSMM.z)return;const f=2**(z-OSMM.z);OSMM.cx*=f;OSMM.cy*=f;OSMM.z=z;OSMM.moved=true;OSMM.tiles.forEach(i=>i.remove());OSMM.tiles=new Map();pintarOSM()}
+(function(){const el=$('map'),ps=new Map();let d0=0;
+ el.addEventListener('pointerdown',e=>{if(!OSMM.el||e.target.closest('.mctl'))return;ps.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ps.size===2){const[p,q]=[...ps.values()];d0=Math.hypot(p.x-q.x,p.y-q.y)}try{el.setPointerCapture(e.pointerId)}catch{}});
+ el.addEventListener('pointermove',e=>{const p=ps.get(e.pointerId);if(!p)return;
+  if(ps.size>=2){p.x=e.clientX;p.y=e.clientY;const[u,v]=[...ps.values()],d=Math.hypot(u.x-v.x,u.y-v.y);if(d0&&d/d0>1.45){osmZoom(1);d0=d}else if(d0&&d/d0<.69){osmZoom(-1);d0=d}return}
+  OSMM.cx-=e.clientX-p.x;OSMM.cy-=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;OSMM.moved=true;pintarOSM()});
+ const fin=e=>{ps.delete(e.pointerId);d0=0};el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
  el.addEventListener('wheel',e=>{if(!OSMM.el)return;e.preventDefault();osmZoom(e.deltaY<0?1:-1)},{passive:false});
  el.addEventListener('dblclick',e=>{if(OSMM.el&&!e.target.closest('.mctl'))osmZoom(1)});
  el.addEventListener('click',e=>{const b=e.target.closest('.mctl button');if(!b||!OSMM.el)return;const d=+b.dataset.z;if(d===0)osmAjustar();else osmZoom(d)});
@@ -1146,7 +1207,7 @@ $('bCsv').onclick=()=>{if(!RES)return;const fila=a=>a.map(x=>'"'+String(x??'').r
  const url=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='reparto-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Descargando CSV…')};
 
 /* navegación (móvil) */
-function ver(v){document.body.dataset.view=v;document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(map&&G)setTimeout(()=>G.event.trigger(map,'resize'),60);scrollTo(0,0)}
+function ver(v){if(document.body.dataset.rol==='cli')v='tienda';document.body.dataset.view=v;document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='ruta'&&!RES&&!OSMM.el&&!map)dibujar();if(map&&G)setTimeout(()=>G.event.trigger(map,'resize'),60);scrollTo(0,0)}
 document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)ver(b.dataset.view)});
 
 /* ajustes */
@@ -1219,10 +1280,15 @@ function fondoSVG(t,col,osc,k){const bg=osc?'#0a0f1e':'#f2f5fa',o=((osc?.26:.22)
  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}</svg>`)}")`}
 const KINT={s:.6,m:1,l:1.7};
 function efectivoOsc(){return UI.tema==='oscuro'||(UI.tema==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)}
-function pintarFondos(){const a=ACENTOS[UI.acento]||ACENTOS.azul,osc=efectivoOsc(),col=osc?a[3]:a[1],k=KINT[UI.fint]||1;
- document.body.style.backgroundImage=fondoSVG(UI.fondo,col,osc,k)||'none';document.body.style.backgroundAttachment='fixed';document.body.style.backgroundRepeat='repeat';
- const g=$('gridFondo');g.innerHTML=FONDOS.map(([v,n])=>`<button data-v="${v}" class="${v===UI.fondo?'on':''}"><span>${n}</span></button>`).join('');
- g.querySelectorAll('button').forEach(b=>{b.style.backgroundImage=fondoSVG(b.dataset.v,col,osc,Math.max(k,1.2))||'none'});
+let FP=[];try{FP=JSON.parse(localStorage.getItem('reparto-fondos')||'[]')}catch{}
+const guardarFP=()=>{try{localStorage.setItem('reparto-fondos',JSON.stringify(FP))}catch{toast('No hay espacio para más fondos: borrá alguno.')}};
+function leerFondo(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function pintarFondos(){const a=ACENTOS[UI.acento]||ACENTOS.azul,osc=efectivoOsc(),col=osc?a[3]:a[1],k=KINT[UI.fint]||1,st=document.body.style,mio=UI.fondo.startsWith('img:')?FP.find(f=>'img:'+f.id===UI.fondo):null;
+ if(mio){st.backgroundImage=`url("${mio.url}")`;st.backgroundSize='cover';st.backgroundPosition='center';st.backgroundRepeat='no-repeat'}
+ else{st.backgroundImage=fondoSVG(UI.fondo.startsWith('img:')?'liso':UI.fondo,col,osc,k)||'none';st.backgroundSize='';st.backgroundPosition='';st.backgroundRepeat='repeat'}
+ st.backgroundAttachment='fixed';
+ const g=$('gridFondo');g.innerHTML=FONDOS.map(([v,n])=>`<button data-v="${v}" class="${v===UI.fondo?'on':''}"><span>${n}</span></button>`).join('')+FP.map(f=>`<button data-v="img:${f.id}" class="mio ${'img:'+f.id===UI.fondo?'on':''}" style="background-image:url('${f.url}')"><span>Mío</span><i class="del" data-del="${f.id}" role="button" aria-label="Borrar este fondo">×</i></button>`).join('')+`<button data-add="1" class="add"><span>+ Agregar</span></button>`;
+ g.querySelectorAll('button:not(.mio):not(.add)').forEach(b=>{b.style.backgroundImage=fondoSVG(b.dataset.v,col,osc,Math.max(k,1.2))||'none'});
  document.querySelectorAll('#segInt button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.fint))}
 function aplicarUI(){const r=document.documentElement,a=ACENTOS[UI.acento]||ACENTOS.azul,mq=matchMedia('(prefers-color-scheme:dark)').matches;
  if(UI.tema==='auto')r.removeAttribute('data-theme');else r.dataset.theme=UI.tema==='oscuro'?'dark':'light';
@@ -1235,6 +1301,8 @@ function aplicarUI(){const r=document.documentElement,a=ACENTOS[UI.acento]||ACEN
  document.querySelectorAll('#segTam button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.tam));
  document.querySelectorAll('#swAcento button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.acento));pintarFondos()}
 $('swAcento').innerHTML=Object.entries(ACENTOS).map(([k,v])=>`<button data-v="${k}" aria-label="Color ${k}" title="${k}" style="background:linear-gradient(135deg,${v[0]},${v[1]} 60%,${v[2]})"></button>`).join('');
+$('gridFondo').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();FP=FP.filter(f=>f.id!==d.dataset.del);guardarFP();if(UI.fondo==='img:'+d.dataset.del){UI.fondo='liso';try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}}aplicarUI();return}if(e.target.closest('[data-add]')){e.stopPropagation();if(FP.length>=6)return toast('Podés tener hasta 6 fondos propios. Borrá alguno.');$('fFondo').click()}},true);
+$('fFondo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const url=await leerFondo(f),id=newId();FP.push({id,url});guardarFP();UI.fondo='img:'+id;try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI();toast('Fondo agregado.')}catch{toast('No se pudo leer esa imagen.')}});
 for(const [id,k] of [['segTema','tema'],['segFuente','fuente'],['segTam','tam'],['swAcento','acento'],['gridFondo','fondo'],['segInt','fint']])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;UI[k]=b.dataset.v;try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',aplicarUI);
 
@@ -1252,8 +1320,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.dia!==h
 /* ====================================================================== 11. tienda (catálogo editable + carrito + pedido) */
 const TK='reparto-tienda',CK='reparto-carrito',PK='reparto-pedidos',MAXP=10;
 const jl=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
-const TDEF=()=>({v:1,cfg:{nombre:'Mi florería',wa:'',mp:'',alias:'',cbu:'',titular:'',pEfec:true,pTransf:true,pMp:false,retiro:true,retiroDir:'',envio:true,envioCosto:0,envioGratis:0,moneda:'$',nota:''},dis:{forma:'redondeado',tarjeta:'sombra',cols:2,stock:true},sec:[{id:'s1',nombre:'Ramos',prods:[]},{id:'s2',nombre:'Plantas',prods:[]},{id:'s3',nombre:'Regalos',prods:[]}],pin:null});
-function normT(j){const d=TDEF();const o={v:1,cfg:{...d.cfg,...(j&&j.cfg||{})},dis:{...d.dis,...(j&&j.dis||{})},pin:j&&j.pin||null,sec:d.sec};
+const TDEF=()=>({v:1,cfg:{nombre:'Mi florería',wa:'',mp:'',alias:'',cbu:'',titular:'',pEfec:true,pTransf:true,pMp:false,retiro:true,retiroDir:'',envio:true,envioCosto:0,envioGratis:0,moneda:'$',nota:''},dis:{forma:'redondeado',tarjeta:'sombra',cols:2,stock:true},sec:[{id:'s1',nombre:'Ramos',prods:[]},{id:'s2',nombre:'Plantas',prods:[]},{id:'s3',nombre:'Regalos',prods:[]}],pin:null,marca:{nombre:'Reparto',sub:'San Carlos de Bariloche',logo:''}});
+function normT(j){const d=TDEF();const o={v:1,cfg:{...d.cfg,...(j&&j.cfg||{})},dis:{...d.dis,...(j&&j.dis||{})},pin:j&&j.pin||null,sec:d.sec,ui:(()=>{const u=(j&&j.ui)||null;if(!u)return null;const o={};for(const k of['tema','acento','fuente','tam','fint','fondo'])if(typeof u[k]==='string')o[k]=u[k].slice(0,24);if(/^data:image\//.test(u.fondoImg||''))o.fondoImg=u.fondoImg;return o})(),marca:(()=>{const m=(j&&j.marca)||{};return{nombre:String(m.nombre||d.marca.nombre).slice(0,24),sub:m.sub==null?d.marca.sub:String(m.sub).slice(0,40),logo:/^data:image\//.test(m.logo||'')?m.logo:''}})()};
  o.sec=d.sec.map((s,i)=>{const x=(j&&j.sec&&j.sec[i])||{};return{id:s.id,nombre:String(x.nombre||s.nombre).slice(0,24),prods:(x.prods||[]).slice(0,MAXP).map(p=>({id:p.id||newId(),nombre:String(p.nombre||'').slice(0,60),desc:String(p.desc||'').slice(0,400),precio:+p.precio||0,img:p.img||'',activo:p.activo!==false,
   vars:(p.vars&&p.vars.length?p.vars:[{n:'Único',stock:0}]).slice(0,8).map(v=>({id:v.id||newId(),n:String(v.n||'Único').slice(0,20),stock:Math.max(0,Math.floor(+v.stock)||0),precio:v.precio===''||v.precio==null||isNaN(+v.precio)?null:+v.precio}))}))}});return o}
 let T=normT(jl(TK,null)),PUB=null,ADMIN=sessionStorage.getItem('reparto-admin')==='1',PREVIA=false,tSec=0,aTab='disenio',CART=jl(CK,[]),PEDS=jl(PK,[]),ED=null,SEL=null,fallos=0,bloqueo=0;
@@ -1284,19 +1352,107 @@ function ejemplos(){const V=(a)=>a.map(([n,s,pr])=>({id:newId(),n,stock:s,precio
 /* -------- pantalla principal de la tienda -------- */
 function cardProd(p,i,admin){const D=datos(),ag=stockP(p)===0,d=desdeP(p),pocas=D.dis.stock&&!ag&&stockP(p)<=3;
  return `<article class="pc ${D.dis.tarjeta}${p.activo===false?' off':''}" data-t="${admin?'editar':'prod'}" data-pid="${p.id}" tabindex="0" role="button" aria-label="${esc(p.nombre)}"><div class="pimg shape-${D.dis.forma}">${p.img?`<img src="${p.img}" alt="${esc(p.nombre)}" loading="lazy">`:'<span class="ph">'+ic('image')+'</span>'}${ag?'<span class="bdg ago">Agotado</span>':pocas?'<span class="bdg">Quedan '+stockP(p)+'</span>':''}${admin&&p.activo===false?'<span class="bdg oc">Oculto</span>':''}</div><div class="pn">${esc(p.nombre)}</div><div class="pp">${d.varios?'<small>Desde</small> ':''}${money(d.min)}</div></article>`}
-function pintarTienda(){const D=datos(),el=$('tienda'),adm=ADMIN&&!PREVIA,s=D.sec[tSec];
+
+/* -------- v9: marca (nombre e ícono de la app) -------- */
+const MARK0=$('mkMark').innerHTML.replace(/^<svg[^>]*>|<\/svg>$/g,'');
+function leerLogo(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const L=512,k=Math.min(L/im.width,L/im.height),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=c.height=L;c.getContext('2d').drawImage(im,(L-w)/2,(L-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/png'))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+let tMan=null;
+function aplicarMarca(){const m=datos().marca||{nombre:'Reparto',sub:'',logo:''},nom=m.nombre||'Reparto',mk=$('mkMark');
+ $('mkNom').textContent=nom;$('mkSub').textContent=m.sub||'';$('mkSub').hidden=!m.sub;
+ if(m.logo){mk.classList.add('img');if(!mk.querySelector('img')||mk.querySelector('img').src!==m.logo)mk.innerHTML=`<img alt="" src="${m.logo}">`}else if(mk.classList.contains('img')){mk.classList.remove('img');mk.innerHTML='<svg viewBox="0 0 24 24" fill="#fff">'+MARK0+'</svg>'}
+ document.title=nom;const at=document.querySelector('meta[name=apple-mobile-web-app-title]');if(at)at.content=nom;
+ if(m.logo)document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(l=>l.href=m.logo);
+ clearTimeout(tMan);tMan=setTimeout(()=>{try{const ml=document.querySelector('link[rel=manifest]');if(!ml||location.protocol==='file:'||(!m.logo&&nom==='Reparto'))return;const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,''),ico=m.logo?[192,512].map(z=>({src:m.logo,sizes:z+'x'+z,type:'image/png',purpose:'any'})):[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png'}];
+  ml.href=URL.createObjectURL(new Blob([JSON.stringify({name:nom,short_name:nom.slice(0,12),id:base,start_url:base,scope:base,display:'standalone',orientation:'portrait',background_color:'#2563eb',theme_color:'#2563eb',icons:ico})],{type:'application/manifest+json'}))}catch{}},700)}
+/* -------- v9: funciones y turnos (agenda aparte del reparto) -------- */
+let FN={turnos:false,turnosNombre:'Turnos',...jl('reparto-func',{})};
+let TN=jl('reparto-turnos',[]),tnDia=null,tnEd=null;
+const guardarTN=()=>{try{localStorage.setItem('reparto-turnos',JSON.stringify(TN))}catch{toast('No hay espacio para guardar los turnos.')}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dDe=f=>new Date(f+'T12:00:00');
+const fLarga=f=>dDe(f).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+const hm=h=>{const [a,b]=String(h||'0:0').split(':');return(+a||0)*60+(+b||0)};
+tnDia=iso(new Date());
+function aplicarFn(){const on=!!FN.turnos;$('dockUb').hidden=!on;$('dockUn').textContent=FN.turnosNombre||'Turnos';if(!on&&document.body.dataset.view==='turnos')ver('entregas');pintarTurnos()}
+function pintarTurnos(){const el=$('turnos');if(!FN.turnos){el.innerHTML='';$('dockU').hidden=true;return}
+ const hoy=iso(new Date()),d0=dDe(tnDia),lun=new Date(d0);lun.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ const dias=[...Array(7)].map((_,i)=>{const x=new Date(lun);x.setDate(lun.getDate()+i);return iso(x)}),cnt=f=>TN.filter(t=>t.fecha===f&&t.estado!=='cancel').length;
+ const pend=TN.filter(t=>t.fecha===hoy&&t.estado==='pend').length;$('dockU').hidden=!pend;$('dockU').textContent=pend;
+ let h=`<div class="card t-top"><div class="t-ttl"><h2>${esc(FN.turnosNombre||'Turnos')}</h2><span class="sub">${esc(fLarga(tnDia))}${tnDia===hoy?' · hoy':''}</span></div><div class="row"><button class="btn sm" data-u="hoy">Hoy</button><button class="btn sm pri" data-u="nuevo">${ic('plus')}Nuevo turno</button></div></div>`;
+ h+=`<div class="tabs-s week"><button class="nav" data-u="sem" data-v="-7" aria-label="Semana anterior">‹</button>${dias.map(f=>{const d=dDe(f);return`<button class="${f===tnDia?'on':''}" data-u="dia" data-v="${f}">${d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')}<b>${d.getDate()}</b>${cnt(f)?`<small>${cnt(f)}</small>`:''}</button>`}).join('')}<button class="nav" data-u="sem" data-v="7" aria-label="Semana siguiente">›</button></div>`;
+ const L=TN.filter(t=>t.fecha===tnDia).sort((a,b)=>hm(a.hora)-hm(b.hora));let fin=-1,prevH='';
+ if(!L.length)h+=`<div class="card empty">${ic('clock')}<b>No hay turnos este día</b>Tocá «Nuevo turno» para agendar uno.</div>`;
+ for(const t of L){const ini=hm(t.hora),sup=t.estado!=='cancel'&&ini<fin;if(t.estado!=='cancel'){fin=Math.max(fin,ini+(+t.dur||60));}
+  h+=`<article class="card tn ${t.estado}"><div class="th"><b>${esc(t.hora)}</b><small>${+t.dur||60} min</small></div><div class="tb"><b>${esc(t.nombre)}</b>${t.serv?`<span>${esc(t.serv)}</span>`:''}${t.dir?`<span>${ic('pin')} ${esc(t.dir)}</span>`:''}${t.tel?`<span>${esc(t.tel)}</span>`:''}${t.nota?`<span>${esc(t.nota)}</span>`:''}${sup?'<span class="warn">Se superpone con otro turno</span>':''}
+  <div class="row"><button class="btn sm" data-u="hecho" data-v="${t.id}">${ic('check')}${t.estado==='ok'?'Deshacer':'Hecho'}</button>${t.dir?`<button class="btn sm" data-u="mapa" data-v="${t.id}">${ic('nav')}Mapa</button>`:''}${t.tel?`<button class="btn sm" data-u="wa" data-v="${t.id}">WhatsApp</button>`:''}<button class="btn sm" data-u="edit" data-v="${t.id}">${ic('edit')}Editar</button></div></div></article>`}
+ el.innerHTML=h}
+function pintarTurno(){const t=tnEd,ex=TN.some(x=>x.id===t.id);
+ sheet(ex?'Editar turno':'Nuevo turno',`<div class="card"><div class="g3" style="grid-template-columns:1.3fr 1fr 1fr"><label class="fld">Fecha<input type="date" data-uf="fecha" value="${esc(t.fecha)}"></label><label class="fld">Hora<input type="time" data-uf="hora" value="${esc(t.hora)}"></label><label class="fld">Minutos<input type="number" inputmode="numeric" min="5" step="5" data-uf="dur" value="${+t.dur||60}"></label></div>
+ <label class="fld">Cliente<input data-uf="nombre" value="${esc(t.nombre)}" maxlength="60" autocomplete="off"></label><label class="fld">Servicio<input data-uf="serv" value="${esc(t.serv)}" maxlength="60" placeholder="Ej.: manicura"></label>
+ <label class="fld">Teléfono<input data-uf="tel" inputmode="tel" value="${esc(t.tel)}"></label><label class="fld">Dirección (si es a domicilio)<input data-uf="dir" value="${esc(t.dir)}" maxlength="90"></label><label class="fld">Notas<input data-uf="nota" value="${esc(t.nota)}" maxlength="140"></label>
+ ${ex?`<label class="fld">Estado<select data-uf="estado"><option value="pend" ${t.estado==='pend'?'selected':''}>Pendiente</option><option value="ok" ${t.estado==='ok'?'selected':''}>Hecho</option><option value="cancel" ${t.estado==='cancel'?'selected':''}>Cancelado</option></select></label>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn pri big" data-u="guardar">Guardar turno</button>${ex?`<button class="btn big" data-u="borrar" style="color:var(--bad)">${ic('trash')}Eliminar</button>`:''}</div></div>`)}
+function telWA(n){let d=String(n||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('54'))return d;d=d.replace(/^0/,'');return'54'+(d.startsWith('9')?'':'9')+d}
+function accionTurno(a,v){switch(a){
+ case'hoy':tnDia=iso(new Date());pintarTurnos();break;
+ case'dia':tnDia=v;pintarTurnos();break;
+ case'sem':{const d=dDe(tnDia);d.setDate(d.getDate()+ +v);tnDia=iso(d);pintarTurnos();break}
+ case'nuevo':tnEd={id:newId(),fecha:tnDia,hora:'10:00',dur:60,nombre:'',serv:'',tel:'',dir:'',nota:'',estado:'pend'};pintarTurno();abrirT();break;
+ case'edit':{const t=TN.find(x=>x.id===v);if(t){tnEd={...t};pintarTurno();abrirT()}break}
+ case'hecho':{const t=TN.find(x=>x.id===v);if(t){t.estado=t.estado==='ok'?'pend':'ok';guardarTN();pintarTurnos()}break}
+ case'mapa':{const t=TN.find(x=>x.id===v);if(t)window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.dir+', Bariloche'),'_blank');break}
+ case'wa':{const t=TN.find(x=>x.id===v);if(t)window.open('https://wa.me/'+telWA(t.tel)+'?text='+encodeURIComponent(`Hola ${t.nombre}! Te recuerdo tu turno${t.serv?' de '+t.serv:''} el ${fLarga(t.fecha)} a las ${t.hora}.`),'_blank');break}
+ case'guardar':{const t=tnEd;if(!t.nombre.trim())return toast('Poné el nombre del cliente.');if(!t.fecha||!t.hora)return toast('Elegí la fecha y la hora.');t.nombre=t.nombre.trim();t.dur=Math.max(5,+t.dur||60);const i=TN.findIndex(x=>x.id===t.id);if(i>=0)TN[i]=t;else TN.push(t);guardarTN();tnDia=t.fecha;tnEd=null;cerrarModales();pintarTurnos();toast('Turno guardado.');break}
+ case'borrar':TN=TN.filter(x=>x.id!==tnEd.id);guardarTN();tnEd=null;cerrarModales();pintarTurnos();toast('Turno eliminado.');break}}
+$('turnos').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)accionTurno(b.dataset.u,b.dataset.v)});
+$('tSheet').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)accionTurno(b.dataset.u,b.dataset.v)});
+$('tSheet').addEventListener('input',e=>{const t=e.target;if(t.dataset.uf&&tnEd)tnEd[t.dataset.uf]=t.value});
+$('tSheet').addEventListener('change',e=>{const t=e.target;if(t.dataset.uf&&tnEd)tnEd[t.dataset.uf]=t.value});
+
+/* -------- v10: cliente vs administrador -------- */
+let ROT=[0,0,0],carOc=false,supr=false;
+const carr=()=>{const g=document.querySelector('#tienda .tgrid'),t=g&&g.querySelector('.ttrack');return t?{g,t}:null};
+const paso=t=>t.firstElementChild.getBoundingClientRect().width+14;
+const pos=(t,x,an)=>{t.style.transition=an?'transform .28s ease':'none';t.style.transform=`translate3d(${x}px,0,0)`};
+function montarCarr(){const c=carr(),b=document.querySelectorAll('#tienda .arr button');if(!c){return}
+ const{g,t}=c,n=t.children.length,p=paso(t),loop=n*p-14>g.clientWidth+2;t.dataset.loop=loop?'1':'0';b.forEach(x=>x.disabled=!loop);
+ if(!loop){pos(t,0,false);return}
+ const k=(((ROT[tSec]-1)%n)+n)%n;for(let i=0;i<k;i++)t.append(t.firstElementChild);pos(t,-p,false)}
+function mover(k,desde){const c=carr();if(!c||c.t.dataset.loop!=='1'||carOc||!k)return;const t=c.t,n=t.children.length,p=paso(t);carOc=true;pos(t,-p-k*p,true);
+ setTimeout(()=>{if(k>0)for(let i=0;i<k;i++)t.append(t.firstElementChild);else for(let i=0;i<-k;i++)t.prepend(t.lastElementChild);ROT[tSec]=(((ROT[tSec]+k)%n)+n)%n;pos(t,-p,false);carOc=false},300)}
+(function(){const el=$('tienda');let d=null;
+ el.addEventListener('pointerdown',e=>{const c=carr();if(!c||c.t.dataset.loop!=='1'||carOc||!e.target.closest('.tgrid')||e.button>0)return;d={x:e.clientX,id:e.pointerId,dx:0,t0:performance.now(),p:paso(c.t),t:c.t,g:c.g,on:false}});
+ el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.dx=e.clientX-d.x;if(!d.on&&Math.abs(d.dx)>7){d.on=true;try{d.g.setPointerCapture(e.pointerId)}catch{}}if(d.on)pos(d.t,-d.p+d.dx,false)});
+ const fin=e=>{if(!d||e.pointerId!==d.id)return;const q=d;d=null;if(!q.on)return;supr=true;setTimeout(()=>supr=false,80);
+  const v=q.dx/Math.max(1,performance.now()-q.t0);let k=Math.round(-q.dx/q.p);if(k===0&&Math.abs(q.dx)>q.p*.15)k=q.dx<0?1:-1;if(Math.abs(v)>.6&&Math.abs(k)<4)k+=q.dx<0?1:-1;k=Math.max(-1,Math.min(4,k));
+  if(k===0){pos(q.t,-q.p,true);return}
+  q.t.style.transition='none';q.t.style.transform=`translate3d(${-q.p+q.dx}px,0,0)`;void q.t.offsetWidth;mover(k)};
+ el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
+ el.addEventListener('click',e=>{if(supr&&e.target.closest('.tgrid')){e.preventDefault();e.stopPropagation()}},true);
+ addEventListener('resize',()=>{const c=carr();if(c&&c.t.dataset.loop==='1')pos(c.t,-paso(c.t),false)})})();
+function aplicarRol(ini){const cli=!ADMIN||PREVIA,b=document.body,antes=b.dataset.rol;b.dataset.rol=cli?'cli':'adm';
+ if(cli&&b.dataset.view!=='tienda')ver('tienda');
+ else if(ini&&!cli)ver('entregas');
+ aplicarUiPub()}
+function uiPublicable(){const o={};for(const k of['tema','acento','fuente','tam','fint','fondo'])o[k]=UI[k];if(UI.fondo&&UI.fondo.startsWith('img:')){const f=FP.find(x=>'img:'+x.id===UI.fondo);if(f)o.fondoImg=f.url}return o}
+function aplicarUiPub(){if(ADMIN||!PUB||!PUB.ui)return;const u=PUB.ui;let ch=false;for(const k of['tema','acento','fuente','tam','fint'])if(u[k]&&UI[k]!==u[k]){UI[k]=u[k];ch=true}
+ if(u.fondo){if(u.fondo.startsWith('img:')&&u.fondoImg&&!FP.some(f=>'img:'+f.id===u.fondo))FP.push({id:u.fondo.slice(4),url:u.fondoImg});if(UI.fondo!==u.fondo){UI.fondo=u.fondo;ch=true}}
+ if(ch)aplicarUI()}
+let lastSec=0;
+function pintarTienda(){aplicarRol();const D=datos(),el=$('tienda'),adm=ADMIN&&!PREVIA,s=D.sec[tSec];aplicarMarca();
  const n=CART.reduce((a,l)=>a+l.q,0);$('dockT').hidden=!n;$('dockT').textContent=n;
  let h=`<div class="card t-top"><div class="t-ttl"><h2>${esc(D.cfg.nombre)}</h2><span class="sub">${adm?'Modo administrador · estás editando':'Elegí tus productos'}</span></div><div class="row">`;
  if(modoCli())h+=`<button class="btn sm" data-t="carrito">${ic('bag')}Carrito${n?` <b class="nb">${n}</b>`:''}</button>`;
  if(ADMIN)h+=`<button class="btn sm" data-t="previa">${PREVIA?'Volver a editar':'Ver como cliente'}</button><button class="btn sm pri" data-t="panel">${ic('gear')}Ajustes</button>`;
- else h+=`<button class="btn sm" data-t="admin" aria-label="Administrar la tienda">${ic('lock')}Admin</button>`;
  h+=`</div></div><div class="tabs-s" role="tablist">${D.sec.map((x,i)=>`<button role="tab" aria-selected="${i===tSec}" class="${i===tSec?'on':''}" data-t="sec" data-i="${i}">${esc(x.nombre)}${adm?'':` <small>${x.prods.filter(p=>p.activo!==false&&p.nombre).length}</small>`}</button>`).join('')}</div>`;
- if(adm){const t=s.prods.length;h+=`<div class="adm-bar"><span>${t} de ${MAXP} productos en «${esc(s.nombre)}»</span><div class="row"><button class="btn sm" data-t="renombrar">Renombrar sección</button>${T.sec.every(x=>!x.prods.length)?'<button class="btn sm" data-t="ejemplos">Cargar ejemplos</button>':''}</div></div><div class="tgrid" style="--cols:${D.dis.cols}">`;
-  for(let i=0;i<MAXP;i++){const p=s.prods[i];h+=p?cardProd(p,i,true):`<button class="pc slot ${D.dis.tarjeta}" data-t="nuevo" aria-label="Agregar producto ${i+1}"><div class="pimg shape-${D.dis.forma}"><span class="ph">${ic('plus')}</span></div><div class="pn">Espacio libre</div><div class="pp">Tocá para cargar</div></button>`}h+='</div>'}
+ if(adm){const t=s.prods.length;h+=`<div class="adm-bar"><span>${t} de ${MAXP} productos en «${esc(s.nombre)}»</span><div class="row"><button class="btn sm" data-t="renombrar">Renombrar sección</button>${T.sec.every(x=>!x.prods.length)?'<button class="btn sm" data-t="ejemplos">Cargar ejemplos</button>':''}</div></div><div class="rowh"><span>Deslizá o usá las flechas</span><span class="arr"><button data-t="sc" data-v="-1" aria-label="Anteriores">‹</button><button data-t="sc" data-v="1" aria-label="Siguientes">›</button></span></div><div class="tgrid" style="--w:${D.dis.cols===1?'78%':'44%'}"><div class="ttrack">`;
+  for(let i=0;i<MAXP;i++){const p=s.prods[i];h+=p?cardProd(p,i,true):`<button class="pc slot ${D.dis.tarjeta}" data-t="nuevo" aria-label="Agregar producto ${i+1}"><div class="pimg shape-${D.dis.forma}"><span class="ph">${ic('plus')}</span></div><div class="pn">Espacio libre</div><div class="pp">Tocá para cargar</div></button>`}h+='</div></div>'}
  else{const v=s.prods.filter(p=>p.activo!==false&&p.nombre);
-  h+=v.length?`<div class="tgrid" style="--cols:${D.dis.cols}">${v.map((p,i)=>cardProd(p,i,false)).join('')}</div>`:`<div class="card empty">${ic('bag')}<b>${D.sec.every(x=>!x.prods.length)?'La tienda está en preparación':'Todavía no hay productos acá'}</b>Pronto vas a poder elegir tus productos desde esta pantalla.</div>`}
+  h+=v.length?`<div class="rowh"><span>Deslizá o usá las flechas</span><span class="arr"><button data-t="sc" data-v="-1" aria-label="Anteriores">‹</button><button data-t="sc" data-v="1" aria-label="Siguientes">›</button></span></div><div class="tgrid" style="--w:${D.dis.cols===1?'78%':'44%'}"><div class="ttrack">${v.map((p,i)=>cardProd(p,i,false)).join('')}</div></div>`:`<div class="card empty">${ic('bag')}<b>${D.sec.every(x=>!x.prods.length)?'La tienda está en preparación':'Todavía no hay productos acá'}</b>Pronto vas a poder elegir tus productos desde esta pantalla.</div>`}
  if(modoCli()&&n)h+=`<button class="cartbar" data-t="carrito"><span>${ic('bag')} Ver carrito · ${n} ${n===1?'producto':'productos'}</span><b>${money(totalCarrito().sub)}</b></button>`;
- el.innerHTML=h}
+ h+=`<small class="vers">Versión 10</small>`;
+ if(!ADMIN)h+=`<div class="adm-link"><button data-t="admin" aria-label="Acceso para el administrador">${ic('lock')} Acceso administrador</button></div>`;
+ el.innerHTML=h;montarCarr()}
 /* -------- hoja deslizable genérica -------- */
 const sheet=(titulo,cuerpo,atras)=>{$('tSheet').innerHTML=`<header>${atras?`<button class="ibtn" data-t="${atras}" aria-label="Volver"><svg class="i" style="transform:rotate(90deg)"><use href="#i-down"/></svg></button>`:''}<h2>${titulo}</h2><button class="ibtn" data-t="cerrar" aria-label="Cerrar">${ic('x')}</button></header>${cuerpo}`};
 function abrirT(){if(!$('tModal').classList.contains('on')){try{history.pushState({m:3},'')}catch{}}$('tModal').classList.add('on');$('tModal').setAttribute('aria-hidden','false')}
@@ -1367,14 +1523,19 @@ function guardarProd(){const E=ED;if(E.nombre.trim().length<2)return toast('Falt
  const limpio={id:E.id,nombre:E.nombre.trim(),desc:E.desc.trim(),precio:+E.precio||0,img:E.img,activo:E.activo!==false,vars:E.vars.map(v=>({id:v.id,n:(v.n||'Único').trim()||'Único',stock:Math.max(0,Math.floor(+v.stock)||0),precio:v.precio===''||v.precio==null?null:+v.precio}))};
  for(const s of T.sec){const i=s.prods.findIndex(p=>p.id===E.id);if(i>=0){if(s===dest){s.prods[i]=limpio;ED=null;guardarT();cerrarModales();pintarTienda();return toast('Producto guardado.')}s.prods.splice(i,1)}}
  dest.prods.push(limpio);ED=null;guardarT();cerrarModales();tSec=lim;pintarTienda();toast('Producto guardado.')}
-function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],['pagos','Pagos y envío'],['publicar','Publicar'],['seg','Seguridad']];
+function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],['marca','Marca y funciones'],['pagos','Pagos y envío'],['publicar','Publicar'],['seg','Seguridad']];
  let b='';
  if(tab==='disenio')b=`<div class="card"><h3>Forma de las imágenes</h3><div class="seg formas">${FORMAS.map(([k,n])=>`<button class="${d.forma===k?'on':''}" data-t="forma" data-v="${k}"><span class="mini shape-${k}"></span>${n}</button>`).join('')}</div>
   <h3 style="margin-top:16px">Estilo de las tarjetas</h3><div class="seg">${tarjetas.map(([k,n])=>`<button class="${d.tarjeta===k?'on':''}" data-t="tarj" data-v="${k}">${n}</button>`).join('')}</div>
-  <h3 style="margin-top:16px">Columnas en el celular</h3><div class="seg">${[1,2].map(n=>`<button class="${d.cols===n?'on':''}" data-t="cols" data-v="${n}">${n}</button>`).join('')}</div>
+  <h3 style="margin-top:16px">Tamaño de las tarjetas (una sola fila deslizable)</h3><div class="seg">${[1,2].map(n=>`<button class="${d.cols===n?'on':''}" data-t="cols" data-v="${n}">${n===1?'Grandes':'Chicas'}</button>`).join('')}</div>
   <label class="fld" style="margin-top:14px"><span><input type="checkbox" data-f="dis.stock" ${d.stock?'checked':''} style="width:auto;margin-right:8px">Mostrar «Quedan pocas» y la cantidad disponible</span></label>
   <label class="fld">Nombre de la tienda<input data-f="cfg.nombre" value="${esc(c.nombre)}" maxlength="40"></label><label class="fld">Moneda<input data-f="cfg.moneda" value="${esc(c.moneda)}" maxlength="4"></label></div>
   <p class="sub">Los colores, la tipografía y el fondo se cambian en el menú del engranaje de arriba → Apariencia.</p>`;
+ else if(tab==='marca')b=`<div class="card"><h3>Nombre e ícono de la app</h3><label class="fld">Nombre de la app<input data-f="marca.nombre" maxlength="24" value="${esc(T.marca.nombre)}"></label><label class="fld">Subtítulo (opcional)<input data-f="marca.sub" maxlength="40" value="${esc(T.marca.sub)}"></label>
+  <div class="row" style="align-items:center;margin-top:12px"><span class="logoprev">${T.marca.logo?`<img src="${T.marca.logo}" alt="">`:'<svg viewBox="0 0 24 24" fill="#fff">'+MARK0+'</svg>'}</span><button class="btn" data-t="logo">${ic('image')}Subir ícono o isotipo</button>${T.marca.logo?'<button class="btn" data-t="logoquitar">Quitar</button>':''}</div>
+  <p class="sub" style="margin:10px 0 0">Usá una imagen cuadrada, mejor PNG con fondo transparente. Se ve arriba en la app, en la pestaña del navegador y al instalarla. Para que también lo vean tus clientes, publicá el catalogo.json.</p></div>
+  <div class="card"><h3>Funciones de este teléfono</h3><label class="fld"><span><input type="checkbox" data-fn="turnos" ${FN.turnos?'checked':''} style="width:auto;margin-right:8px">Agenda de turnos (citas aparte del reparto)</span></label><label class="fld">Nombre de esa sección<input data-fn="turnosNombre" maxlength="14" value="${esc(FN.turnosNombre)}"></label>
+  <p class="sub" style="margin:8px 0 0">Sirve para turnos que van a tu casa o local (por ejemplo, manicura). Es independiente de «Reparto»: los turnos no se mezclan con las entregas de productos.</p></div>`;
  else if(tab==='pagos')b=`<div class="card"><h3>WhatsApp del comercio</h3><label class="fld">Número con código de país (ej.: 5492944123456)<input data-f="cfg.wa" inputmode="tel" value="${esc(c.wa)}"></label><p class="sub">Acá llegan los pedidos.</p></div>
   <div class="card"><h3>Medios de pago</h3><label class="fld"><span><input type="checkbox" data-f="cfg.pEfec" ${c.pEfec?'checked':''} style="width:auto;margin-right:8px">Efectivo</span></label><label class="fld"><span><input type="checkbox" data-f="cfg.pTransf" ${c.pTransf?'checked':''} style="width:auto;margin-right:8px">Transferencia</span></label>
   <label class="fld">Alias<input data-f="cfg.alias" value="${esc(c.alias)}"></label><label class="fld">CBU / CVU<input data-f="cfg.cbu" inputmode="numeric" value="${esc(c.cbu)}"></label><label class="fld">Titular<input data-f="cfg.titular" value="${esc(c.titular)}"></label>
@@ -1387,7 +1548,7 @@ function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],
  else b=`<div class="card"><h3>Cambiar el PIN</h3><label class="fld">PIN nuevo (4 a 8 números)<input id="pinN" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><button class="btn pri" data-t="cambiarpin" style="margin-top:12px">Guardar PIN nuevo</button><p class="sub" style="margin:10px 0 0">Ojo: el PIN protege la edición desde la app. Lo que ven los clientes solo cambia cuando vos publicás un catalogo.json nuevo.</p></div><button class="btn big" data-t="salir">Salir del modo administrador</button>`;
  sheet('Ajustes de la tienda',`<div class="tabs-s" role="tablist">${tb.map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="atab" data-v="${k}">${n}</button>`).join('')}</div>${b}`)}
 function setPath(o,p,v){const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v}
-const descargar=()=>{const blob=new Blob([JSON.stringify({v:1,cfg:T.cfg,dis:T.dis,sec:T.sec,pin:T.pin})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Descargado: subí catalogo.json junto a la app.')};
+const descargar=()=>{const blob=new Blob([JSON.stringify({v:1,cfg:T.cfg,dis:T.dis,sec:T.sec,pin:T.pin,marca:T.marca,ui:uiPublicable()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Descargado: subí catalogo.json junto a la app.')};
 /* -------- eventos -------- */
 const tEl=$('tienda'),tS=$('tSheet'),fFoto=$('tFile'),fCam=$('tCam'),fJson=$('tJson');
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b||(!tEl.contains(b)&&!tS.contains(b)))return;const k=b.dataset.t,v=b.dataset.v;
@@ -1409,6 +1570,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
   case'pedidos':pintarPedidos();break;
   case'copiar':try{await navigator.clipboard.writeText(v);toast('Copiado.')}catch{toast('No se pudo copiar.')}break;
   case'cerrar':cerrarModales();break;
+  case'sc':mover(+v);break;
+  case'logo':$('tLogo').click();break;case'logoquitar':T.marca.logo='';guardarT();pintarPanel();pintarTienda();break;
   case'admin':ADMIN?(pintarPanel(),abrirT()):(pintarPin(),abrirT());break;
   case'entrar':entrarAdmin();break;
   case'salir':salirAdmin();break;
@@ -1435,20 +1598,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
  }});
 tEl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pc[data-t]')){e.preventDefault();e.target.click()}});
 tS.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.f){let v=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;setPath(T,t.dataset.f,v);guardarT();pintarTienda()}
+ if(t.dataset.fn){FN[t.dataset.fn]=t.type==='checkbox'?t.checked:t.value;try{localStorage.setItem('reparto-func',JSON.stringify(FN))}catch{}aplicarFn()}
+ else if(t.dataset.f){let v=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;setPath(T,t.dataset.f,v);guardarT();pintarTienda()}
  else if(t.dataset.pf&&ED){const k=t.dataset.pf;if(k==='precio')ED.precio=+t.value||0;else if(k==='_sec')ED._sec=+t.value;else if(k==='activo')ED.activo=t.value==='1';else ED[k]=t.value}
  else if(t.dataset.vi!==undefined&&ED){const v=ED.vars[+t.dataset.vi],k=t.dataset.vk;v[k]=k==='n'?t.value:t.value}
  else if(t.dataset.ck){CK_[t.dataset.ck]=t.value}});
 fFoto.onchange=fCam.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ED)return;try{ED.img=await leerImagen(f);pintarEditor()}catch{toast('No se pudo leer esa imagen.')}};
+$('tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{T.marca.logo=await leerLogo(f);guardarT();pintarPanel();pintarTienda();toast('Ícono actualizado.')}catch{toast('No se pudo leer esa imagen.')}};
 fJson.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.sec)throw 0;const pin=T.pin;T=normT(j);if(!T.pin)T.pin=pin;guardarT();pintarPanel();pintarTienda();toast('Catálogo cargado.')}catch{toast('Ese archivo no es un catálogo válido.')}};
 /* catálogo publicado en el sitio (lo que ven los clientes) */
-try{if(location.protocol!=='file:')fetch('catalogo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.sec){PUB=normT(j);pintarTienda()}}).catch(()=>{})}catch{}
-pintarTienda();
+try{if(location.protocol!=='file:')fetch('catalogo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.sec){PUB=normT(j);pintarTienda();aplicarMarca();aplicarUiPub()}}).catch(()=>{})}catch{}
+window.__setPub=j=>{PUB=normT(j);pintarTienda();aplicarMarca();aplicarUiPub()};
+aplicarRol(true);pintarTienda();aplicarFn();
 
 cargarAjustes();aplicarUI();pintarLista();pintarRuta();pintarAvisos();pill();
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{await conectar();pintarAvisos();if(pend().length&&S.cfg.depot)programar()})();
-window.__app={tienda:()=>({T,PUB,CART}),fondoSVG,UI:()=>UI,interpretar,interpretarComando,sincronizar,entregar,ordenCola,palabrasANumeros,aproximar,S:()=>S,RES:()=>RES,estadoG:()=>gEstado,recalcular};
+$('bCapa').onclick=cambiarCapa;$('bGps').onclick=irGPS;
+window.__app={capaActual,irGPS,cambiarCapa,OSMM:()=>OSMM,tienda:()=>({T,PUB,CART}),fondoSVG,UI:()=>UI,interpretar,interpretarComando,sincronizar,entregar,ordenCola,palabrasANumeros,aproximar,S:()=>S,RES:()=>RES,estadoG:()=>gEstado,recalcular};
 })();
 
 </script>
