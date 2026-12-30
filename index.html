@@ -602,6 +602,10 @@ body[data-rol=cli] .cartbar{bottom:calc(14px + env(safe-area-inset-bottom))}
    Funciona con y sin conexión a Google: sin Google usa un cálculo aproximado y avisa. */
 (function(){
 'use strict';
+/* Cada app publicada en su propia ruta guarda sus datos con su propio prefijo, así dos apps en el mismo dominio no se pisan. */
+const NS=(location.origin+location.pathname).replace(/[^/]*$/,'');
+const mkS=st=>({getItem:k=>{let v=st.getItem(NS+'|'+k);if(v===null){const o=st.getItem(k);if(o!==null){v=o;try{st.setItem(NS+'|'+k,o)}catch{}}}return v},setItem:(k,v)=>st.setItem(NS+'|'+k,v),removeItem:k=>st.removeItem(NS+'|'+k)});
+const LS=mkS(localStorage),SS=mkS(sessionStorage);
 
 /* ====================================================================== 1. utilidades */
 const $=i=>document.getElementById(i);
@@ -712,7 +716,7 @@ function interpretarComando(crudo){
 const DEF={cfg:{depot:'',salida:'08:00',cap:40,serv:5,recarga:15,vel:25,gps:true,vuelve:true},agenda:[],clientes:[],ultimo:null,geo:{},dia:''};
 let S=JSON.parse(JSON.stringify(DEF));
 let RES=null,G=null,gEstado='iniciando',gMotivo='',map=null,overlays=[],miPos=null,posMarker=null,watchId=null,busy=false,dirty=false,modo={desdeAqui:false,gps:false},aproxUsado=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{try{LS.setItem(KEY,JSON.stringify(S))}catch{}};
 const pend=()=>S.clientes.filter(c=>c.estado==='pend');
 const hoyStr=()=>new Date().toLocaleDateString('en-CA');
 const normAg=a=>({id:a.id||newId(),nombre:a.nombre||'',dir:a.dir||'',desde:a.desde||'',hasta:a.hasta||'',cant:Math.max(1,+(a.cant??a.ramos)||1),activo:a.activo!==false,ll:a.ll||null,fmt:a.fmt||''});
@@ -777,7 +781,7 @@ function cargarGoogle(key){return new Promise((ok,no)=>{if(window.google&&google
  window.gm_authFailure=()=>{clearTimeout(to);G=null;no(new Error('Google rechazó la clave. Revisá que las cuatro APIs estén habilitadas, que la facturación esté activa y que la clave admita este sitio.'))};
  const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&language=es&region=AR&callback=__gmOk';s.async=true;
  s.onerror=()=>{clearTimeout(to);no(new Error('No se pudo cargar Google Maps. Revisá la conexión a internet.'))};document.head.append(s)})}
-const claveGuardada=()=>{let k=(window.APP_CONFIG&&APP_CONFIG.GOOGLE_MAPS_API_KEY)||'';try{k=localStorage.getItem(KKEY)||k}catch{}return k}
+const claveGuardada=()=>{let k=(window.APP_CONFIG&&APP_CONFIG.GOOGLE_MAPS_API_KEY)||'';try{k=LS.getItem(KKEY)||k}catch{}return k}
 async function conectar(){if(G)return true;
  if(window.google&&google.maps&&google.maps.DistanceMatrixService){G=google.maps;gEstado='ok';pill();return true}
  const k=claveGuardada();if(!k){gEstado='sinclave';gMotivo='Falta la clave de Google Maps (Ajustes).';pill();return false}
@@ -795,8 +799,8 @@ window.addEventListener('online',async()=>{osmMal=0;if(gEstado!=='ok'&&gEstado!=
 window.addEventListener('offline',()=>{if(gEstado!=='ok'){gEstado='offline'}pill();pintarAvisos()});
 
 const MXK='reparto-bariloche-mx',MXTTL=14*864e5,MCACHE=new Map(),kp=(a,b)=>a.lat.toFixed(5)+','+a.lng.toFixed(5)+'>'+b.lat.toFixed(5)+','+b.lng.toFixed(5);
-try{const r=JSON.parse(localStorage.getItem(MXK)||'[]'),n0=Date.now();for(const[k,v]of r)if(v&&n0-v.t<MXTTL)MCACHE.set(k,v)}catch{}
-let tMX=null;const guardarMX=()=>{clearTimeout(tMX);tMX=setTimeout(()=>{try{localStorage.setItem(MXK,JSON.stringify([...MCACHE].slice(-4000)))}catch{}},500)};
+try{const r=JSON.parse(LS.getItem(MXK)||'[]'),n0=Date.now();for(const[k,v]of r)if(v&&n0-v.t<MXTTL)MCACHE.set(k,v)}catch{}
+let tMX=null;const guardarMX=()=>{clearTimeout(tMX);tMX=setTimeout(()=>{try{LS.setItem(MXK,JSON.stringify([...MCACHE].slice(-4000)))}catch{}},500)};
 function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.4}
 function matrizLocal(nodos){const n=nodos.length,v=Math.max(10,S.cfg.vel||25),T=[...Array(n)].map(()=>Array(n).fill(0)),D=[...Array(n)].map(()=>Array(n).fill(0));
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j){const d=haversine(nodos[i],nodos[j]);D[i][j]=d;T[i][j]=d/v*60}return{T,D,aprox:true}}
@@ -1015,7 +1019,7 @@ function pintarRuta(){const R=RES;
 /* ---------- mapa: Google si hay; si no, esquema propio ---------- */
 function ruta(req){return new Promise(ok=>{try{new G.DirectionsService().route(req,(r,st)=>ok(st==='OK'?r:null))}catch{ok(null)}})}
 const CAPAS={osm:['Calles','https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap',19],claro:['Claro','https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png','© OpenStreetMap © CARTO',19],sat:['Satélite','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','© Esri',18],topo:['Relieve','https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png','© OpenTopoMap',17],oscuro:['Oscuro','https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png','© OpenStreetMap © CARTO',19]};
-let capaSel='';try{capaSel=localStorage.getItem('reparto-capa')||''}catch{}
+let capaSel='';try{capaSel=LS.getItem('reparto-capa')||''}catch{}
 const capasOk=()=>{const o=['osm','claro','sat','topo','oscuro'];if(G&&gEstado==='ok')o.unshift('google');return o};
 function capaActual(){const o=capasOk();if(o.includes(capaSel))return capaSel;return o[0]==='google'&&RES&&RES.motor==='google'?'google':'osm'}
 const capaTxt=c=>c==='google'?'Google':CAPAS[c][0];
@@ -1029,7 +1033,7 @@ async function dibujar(){
 async function mapaBase(){const c=S.cfg.depotLL||miPos||BARILOCHE;
  if(capaActual()==='google'&&G)try{const el=$('map');if(!map||!el.firstChild||el.querySelector('.tiles')){OSMM.el=null;el.innerHTML='';map=new G.Map(el,{center:c,zoom:13,mapTypeControl:false,streetViewControl:false,fullscreenControl:true});posMarker=null;trackPos()}return}catch{}
  osmMostrar([],S.cfg.depotLL?[{ll:S.cfg.depotLL,label:'D',dep:true}]:[],osmOk(),c)}
-function cambiarCapa(){const o=capasOk(),i=o.indexOf(capaActual());capaSel=o[(i+1)%o.length];try{localStorage.setItem('reparto-capa',capaSel)}catch{}pintarBarraMapa();
+function cambiarCapa(){const o=capasOk(),i=o.indexOf(capaActual());capaSel=o[(i+1)%o.length];try{LS.setItem('reparto-capa',capaSel)}catch{}pintarBarraMapa();
  const g=capaSel==='google';
  if(g||!OSMM.el)return dibujar();
  const C=CAPAS[capaSel];OSMM.tiles.forEach(i=>i.remove());OSMM.tiles=new Map();const at=OSMM.el.querySelector('.attr');if(at)at.textContent=C[2];OSMM.el.classList.toggle('osc',capaSel==='oscuro');pintarOSM()}
@@ -1226,11 +1230,11 @@ $('vuelve').addEventListener('change',e=>{S.cfg.vuelve=e.target.checked;save();p
 $('orig').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;$('depot').value=b.dataset.o;$('depot').dispatchEvent(new Event('change'))});
 $('bReconectar').onclick=reconectar;
 $('bKey').onclick=async()=>{const k=$('key').value.trim();const m=$('msgKey');if(!k){m.className='msg err';m.textContent='Pegá la clave.';return}
- try{localStorage.setItem(KKEY,k)}catch{}G=null;m.className='msg';m.textContent='Conectando…';await conectar();
+ try{LS.setItem(KKEY,k)}catch{}G=null;m.className='msg';m.textContent='Conectando…';await conectar();
  pill();if(gEstado==='ok'){m.className='msg good';m.textContent='Conectado a Google Maps.';$('key').value='';programar()}else{m.className='msg err';m.textContent=gMotivo}};
-$('bKeyDel').onclick=()=>{try{localStorage.removeItem(KKEY)}catch{}G=null;gEstado='sinclave';gMotivo='Falta la clave de Google Maps (Ajustes).';pill();$('msgKey').className='msg';$('msgKey').textContent='Clave eliminada de este dispositivo.';programar()};
+$('bKeyDel').onclick=()=>{try{LS.removeItem(KKEY)}catch{}G=null;gEstado='sinclave';gMotivo='Falta la clave de Google Maps (Ajustes).';pill();$('msgKey').className='msg';$('msgKey').textContent='Clave eliminada de este dispositivo.';programar()};
 $('bBorrar').onclick=()=>{const b=$('bBorrar');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.lastChild.textContent='Tocá de nuevo para borrar todo';setTimeout(()=>{b.dataset.ok='0';b.lastChild.textContent='Borrar todos los datos'},3500);return}
- try{localStorage.removeItem(KEY)}catch{}S=JSON.parse(JSON.stringify(DEF));RES=null;MCACHE.clear();try{localStorage.removeItem(MXK)}catch{}b.dataset.ok='0';b.lastChild.textContent='Borrar todos los datos';cargarAjustes();pintarLista();pintarRuta();dibujar();toast('Datos borrados.')};
+ try{LS.removeItem(KEY)}catch{}S=JSON.parse(JSON.stringify(DEF));RES=null;MCACHE.clear();try{LS.removeItem(MXK)}catch{}b.dataset.ok='0';b.lastChild.textContent='Borrar todos los datos';cargarAjustes();pintarLista();pintarRuta();dibujar();toast('Datos borrados.')};
 function cargarAjustes(){for(const [k] of CFGK)$(k).value=S.cfg[k]??'';$('gps').checked=!!S.cfg.gps;$('vuelve').checked=S.cfg.vuelve!==false}
 
 /* punto de partida */
@@ -1250,7 +1254,7 @@ const ACENTOS={azul:['#0ea5e9','#2563eb','#4f46e5','#5b9bff'],verde:['#22c55e','
 const FUENTES={inter:"Inter,system-ui,sans-serif",poppins:"Poppins,system-ui,sans-serif",nunito:"Nunito,system-ui,sans-serif",sistema:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",serif:"Georgia,'Times New Roman',serif",mono:"ui-monospace,Menlo,Consolas,monospace"};
 const TAMS={s:.92,m:1,l:1.12,xl:1.26};
 let UI={tema:'auto',acento:'azul',fuente:'inter',tam:'m',fondo:'olas',fint:'m'};
-try{UI={...UI,...JSON.parse(localStorage.getItem('reparto-ui')||'{}')}}catch{}
+try{UI={...UI,...JSON.parse(LS.getItem('reparto-ui')||'{}')}}catch{}
 /* fondos con textura: patrones SVG generados con el color elegido */
 const FONDOS=[['liso','Liso'],['kumo','Nubes'],['olas','Olas'],['bambu','Bambú'],['hojas','Helechos'],['ginkgo','Ginkgo'],['shippo','Shippo'],['bosque','Pinos'],['washi','Washi']];
 function fondoSVG(t,col,osc,k){const bg=osc?'#0a0f1e':'#f2f5fa',o=((osc?.26:.22)*k).toFixed(3),st=`stroke="${col}" stroke-opacity="${o}"`,fl=`fill="${col}" fill-opacity="${o}"`;let w=0,h=0,b='';
@@ -1280,8 +1284,8 @@ function fondoSVG(t,col,osc,k){const bg=osc?'#0a0f1e':'#f2f5fa',o=((osc?.26:.22)
  return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}</svg>`)}")`}
 const KINT={s:.6,m:1,l:1.7};
 function efectivoOsc(){return UI.tema==='oscuro'||(UI.tema==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)}
-let FP=[];try{FP=JSON.parse(localStorage.getItem('reparto-fondos')||'[]')}catch{}
-const guardarFP=()=>{try{localStorage.setItem('reparto-fondos',JSON.stringify(FP))}catch{toast('No hay espacio para más fondos: borrá alguno.')}};
+let FP=[];try{FP=JSON.parse(LS.getItem('reparto-fondos')||'[]')}catch{}
+const guardarFP=()=>{try{LS.setItem('reparto-fondos',JSON.stringify(FP))}catch{toast('No hay espacio para más fondos: borrá alguno.')}};
 function leerFondo(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.62))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function pintarFondos(){const a=ACENTOS[UI.acento]||ACENTOS.azul,osc=efectivoOsc(),col=osc?a[3]:a[1],k=KINT[UI.fint]||1,st=document.body.style,mio=UI.fondo.startsWith('img:')?FP.find(f=>'img:'+f.id===UI.fondo):null;
  if(mio){st.backgroundImage=`url("${mio.url}")`;st.backgroundSize='cover';st.backgroundPosition='center';st.backgroundRepeat='no-repeat'}
@@ -1301,9 +1305,9 @@ function aplicarUI(){const r=document.documentElement,a=ACENTOS[UI.acento]||ACEN
  document.querySelectorAll('#segTam button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.tam));
  document.querySelectorAll('#swAcento button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.acento));pintarFondos()}
 $('swAcento').innerHTML=Object.entries(ACENTOS).map(([k,v])=>`<button data-v="${k}" aria-label="Color ${k}" title="${k}" style="background:linear-gradient(135deg,${v[0]},${v[1]} 60%,${v[2]})"></button>`).join('');
-$('gridFondo').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();FP=FP.filter(f=>f.id!==d.dataset.del);guardarFP();if(UI.fondo==='img:'+d.dataset.del){UI.fondo='liso';try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}}aplicarUI();return}if(e.target.closest('[data-add]')){e.stopPropagation();if(FP.length>=6)return toast('Podés tener hasta 6 fondos propios. Borrá alguno.');$('fFondo').click()}},true);
-$('fFondo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const url=await leerFondo(f),id=newId();FP.push({id,url});guardarFP();UI.fondo='img:'+id;try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI();toast('Fondo agregado.')}catch{toast('No se pudo leer esa imagen.')}});
-for(const [id,k] of [['segTema','tema'],['segFuente','fuente'],['segTam','tam'],['swAcento','acento'],['gridFondo','fondo'],['segInt','fint']])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;UI[k]=b.dataset.v;try{localStorage.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI()});
+$('gridFondo').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();FP=FP.filter(f=>f.id!==d.dataset.del);guardarFP();if(UI.fondo==='img:'+d.dataset.del){UI.fondo='liso';try{LS.setItem('reparto-ui',JSON.stringify(UI))}catch{}}aplicarUI();return}if(e.target.closest('[data-add]')){e.stopPropagation();if(FP.length>=6)return toast('Podés tener hasta 6 fondos propios. Borrá alguno.');$('fFondo').click()}},true);
+$('fFondo').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const url=await leerFondo(f),id=newId();FP.push({id,url});guardarFP();UI.fondo='img:'+id;try{LS.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI();toast('Fondo agregado.')}catch{toast('No se pudo leer esa imagen.')}});
+for(const [id,k] of [['segTema','tema'],['segFuente','fuente'],['segTam','tam'],['swAcento','acento'],['gridFondo','fondo'],['segInt','fint']])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;UI[k]=b.dataset.v;try{LS.setItem('reparto-ui',JSON.stringify(UI))}catch{}aplicarUI()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',aplicarUI);
 
 /* instalar + copia de seguridad */
@@ -1311,23 +1315,24 @@ if(location.protocol==='file:')$('instTxt').textContent='Estás usando la app co
 let instalar=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;$('bInstall').hidden=false;$('instTxt').textContent='Podés instalarla como aplicación: queda con su ícono y se abre a pantalla completa.'});
 $('bInstall').onclick=async()=>{if(!instalar)return;instalar.prompt();try{await instalar.userChoice}catch{}instalar=null;$('bInstall').hidden=true};
 $('bExp').onclick=()=>{const d=JSON.stringify({v:5,cfg:S.cfg,agenda:S.agenda.map(a=>({...a,ll:undefined,fmt:undefined})),ui:UI},null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download='reparto-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();toast('Copia descargada.')};
-$('iImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.cfg)throw 0;S.cfg={...DEF.cfg,...d.cfg};S.agenda=Array.isArray(d.agenda)?d.agenda.map(normAg):[];S.clientes=[];S.ultimo=null;if(d.ui){UI={...UI,...d.ui};localStorage.setItem('reparto-ui',JSON.stringify(UI));aplicarUI()}sincronizar();save();cargarAjustes();pintarDep();pintarLista();pintarRuta();programar();toast('Copia importada: '+S.agenda.length+(S.agenda.length===1?' cliente':' clientes')+' en la agenda.')}catch{toast('El archivo no es una copia válida.')}e.target.value=''});
+$('iImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.cfg)throw 0;S.cfg={...DEF.cfg,...d.cfg};S.agenda=Array.isArray(d.agenda)?d.agenda.map(normAg):[];S.clientes=[];S.ultimo=null;if(d.ui){UI={...UI,...d.ui};LS.setItem('reparto-ui',JSON.stringify(UI));aplicarUI()}sincronizar();save();cargarAjustes();pintarDep();pintarLista();pintarRuta();programar();toast('Copia importada: '+S.agenda.length+(S.agenda.length===1?' cliente':' clientes')+' en la agenda.')}catch{toast('El archivo no es una copia válida.')}e.target.value=''});
 
 /* ====================================================================== 11. arranque */
-try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.cfg){S={cfg:{...DEF.cfg,...raw.cfg},agenda:(raw.agenda||[]).map(normAg),clientes:(raw.clientes||[]).map(c=>({estado:'pend',...c,ramos:c.ramos??c.vasos??1})),ultimo:raw.ultimo||null,geo:raw.geo||{},dia:raw.dia||''}}}catch{}
+try{const raw=JSON.parse(LS.getItem(KEY)||'null');if(raw&&raw.cfg){S={cfg:{...DEF.cfg,...raw.cfg},agenda:(raw.agenda||[]).map(normAg),clientes:(raw.clientes||[]).map(c=>({estado:'pend',...c,ramos:c.ramos??c.vasos??1})),ultimo:raw.ultimo||null,geo:raw.geo||{},dia:raw.dia||''}}}catch{}
 sincronizar();save();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.dia!==hoyStr())changed()});
 /* ====================================================================== 11. tienda (catálogo editable + carrito + pedido) */
 const TK='reparto-tienda',CK='reparto-carrito',PK='reparto-pedidos',MAXP=10;
-const jl=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+const jl=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return d}};
 const TDEF=()=>({v:1,cfg:{nombre:'Mi florería',wa:'',mp:'',alias:'',cbu:'',titular:'',pEfec:true,pTransf:true,pMp:false,retiro:true,retiroDir:'',envio:true,envioCosto:0,envioGratis:0,moneda:'$',nota:''},dis:{forma:'redondeado',tarjeta:'sombra',cols:2,stock:true},sec:[{id:'s1',nombre:'Ramos',prods:[]},{id:'s2',nombre:'Plantas',prods:[]},{id:'s3',nombre:'Regalos',prods:[]}],pin:null,marca:{nombre:'Reparto',sub:'San Carlos de Bariloche',logo:''}});
 function normT(j){const d=TDEF();const o={v:1,cfg:{...d.cfg,...(j&&j.cfg||{})},dis:{...d.dis,...(j&&j.dis||{})},pin:j&&j.pin||null,sec:d.sec,ui:(()=>{const u=(j&&j.ui)||null;if(!u)return null;const o={};for(const k of['tema','acento','fuente','tam','fint','fondo'])if(typeof u[k]==='string')o[k]=u[k].slice(0,24);if(/^data:image\//.test(u.fondoImg||''))o.fondoImg=u.fondoImg;return o})(),marca:(()=>{const m=(j&&j.marca)||{};return{nombre:String(m.nombre||d.marca.nombre).slice(0,24),sub:m.sub==null?d.marca.sub:String(m.sub).slice(0,40),logo:/^data:image\//.test(m.logo||'')?m.logo:''}})()};
  o.sec=d.sec.map((s,i)=>{const x=(j&&j.sec&&j.sec[i])||{};return{id:s.id,nombre:String(x.nombre||s.nombre).slice(0,24),prods:(x.prods||[]).slice(0,MAXP).map(p=>({id:p.id||newId(),nombre:String(p.nombre||'').slice(0,60),desc:String(p.desc||'').slice(0,400),precio:+p.precio||0,img:p.img||'',activo:p.activo!==false,
   vars:(p.vars&&p.vars.length?p.vars:[{n:'Único',stock:0}]).slice(0,8).map(v=>({id:v.id||newId(),n:String(v.n||'Único').slice(0,20),stock:Math.max(0,Math.floor(+v.stock)||0),precio:v.precio===''||v.precio==null||isNaN(+v.precio)?null:+v.precio}))}))}});return o}
-let T=normT(jl(TK,null)),PUB=null,ADMIN=sessionStorage.getItem('reparto-admin')==='1',PREVIA=false,tSec=0,aTab='disenio',CART=jl(CK,[]),PEDS=jl(PK,[]),ED=null,SEL=null,fallos=0,bloqueo=0;
-const datos=()=>ADMIN?T:(PUB||T),modoCli=()=>!ADMIN||PREVIA;
-let tGuardar=null;const guardarT=()=>{clearTimeout(tGuardar);tGuardar=setTimeout(()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch{toast('No hay espacio en el teléfono: usá imágenes más chicas o borrá productos.')}},250)};
-const guardarC=()=>{try{localStorage.setItem(CK,JSON.stringify(CART));localStorage.setItem(PK,JSON.stringify(PEDS.slice(0,30)))}catch{}};
+let T=normT(jl(TK,null)),PUB=null,ADMIN=SS.getItem('reparto-admin')==='1',PREVIA=false,tSec=0,aTab='disenio',CART=jl(CK,[]),PEDS=jl(PK,[]),ED=null,SEL=null,fallos=0,bloqueo=0;
+let PVP=false,PST={estado:'cargando'};
+const datos=()=>ADMIN?(PREVIA&&PVP&&PUB?PUB:T):(PUB||T),modoCli=()=>!ADMIN||PREVIA;
+let tGuardar=null;const guardarT=()=>{clearTimeout(tGuardar);tGuardar=setTimeout(()=>{try{LS.setItem(TK,JSON.stringify(T))}catch{toast('No hay espacio en el teléfono: usá imágenes más chicas o borrá productos.')}},250)};
+const guardarC=()=>{try{LS.setItem(CK,JSON.stringify(CART));LS.setItem(PK,JSON.stringify(PEDS.slice(0,30)))}catch{}};
 const $$=sel=>[...document.querySelectorAll(sel)];
 const money=n=>{const m=datos().cfg.moneda||'$';return m+' '+Math.round(n).toLocaleString('es-AR')};
 const prodDe=pid=>{for(const s of datos().sec){const p=s.prods.find(x=>x.id===pid);if(p)return{p,s}}return null};
@@ -1367,7 +1372,7 @@ function aplicarMarca(){const m=datos().marca||{nombre:'Reparto',sub:'',logo:''}
 /* -------- v9: funciones y turnos (agenda aparte del reparto) -------- */
 let FN={turnos:false,turnosNombre:'Turnos',...jl('reparto-func',{})};
 let TN=jl('reparto-turnos',[]),tnDia=null,tnEd=null;
-const guardarTN=()=>{try{localStorage.setItem('reparto-turnos',JSON.stringify(TN))}catch{toast('No hay espacio para guardar los turnos.')}};
+const guardarTN=()=>{try{LS.setItem('reparto-turnos',JSON.stringify(TN))}catch{toast('No hay espacio para guardar los turnos.')}};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dDe=f=>new Date(f+'T12:00:00');
 const fLarga=f=>dDe(f).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
@@ -1443,14 +1448,14 @@ function pintarTienda(){aplicarRol();const D=datos(),el=$('tienda'),adm=ADMIN&&!
  const n=CART.reduce((a,l)=>a+l.q,0);$('dockT').hidden=!n;$('dockT').textContent=n;
  let h=`<div class="card t-top"><div class="t-ttl"><h2>${esc(D.cfg.nombre)}</h2><span class="sub">${adm?'Modo administrador · estás editando':'Elegí tus productos'}</span></div><div class="row">`;
  if(modoCli())h+=`<button class="btn sm" data-t="carrito">${ic('bag')}Carrito${n?` <b class="nb">${n}</b>`:''}</button>`;
- if(ADMIN)h+=`<button class="btn sm" data-t="previa">${PREVIA?'Volver a editar':'Ver como cliente'}</button><button class="btn sm pri" data-t="panel">${ic('gear')}Ajustes</button>`;
+ if(ADMIN)h+=`<button class="btn sm" data-t="previa">${PREVIA?(PVP?'Volver a editar (viendo lo publicado)':'Volver a editar'):'Ver como cliente'}</button><button class="btn sm pri" data-t="panel">${ic('gear')}Ajustes</button>`;
  h+=`</div></div><div class="tabs-s" role="tablist">${D.sec.map((x,i)=>`<button role="tab" aria-selected="${i===tSec}" class="${i===tSec?'on':''}" data-t="sec" data-i="${i}">${esc(x.nombre)}${adm?'':` <small>${x.prods.filter(p=>p.activo!==false&&p.nombre).length}</small>`}</button>`).join('')}</div>`;
  if(adm){const t=s.prods.length;h+=`<div class="adm-bar"><span>${t} de ${MAXP} productos en «${esc(s.nombre)}»</span><div class="row"><button class="btn sm" data-t="renombrar">Renombrar sección</button>${T.sec.every(x=>!x.prods.length)?'<button class="btn sm" data-t="ejemplos">Cargar ejemplos</button>':''}</div></div><div class="rowh"><span>Deslizá o usá las flechas</span><span class="arr"><button data-t="sc" data-v="-1" aria-label="Anteriores">‹</button><button data-t="sc" data-v="1" aria-label="Siguientes">›</button></span></div><div class="tgrid" style="--w:${D.dis.cols===1?'78%':'44%'}"><div class="ttrack">`;
   for(let i=0;i<MAXP;i++){const p=s.prods[i];h+=p?cardProd(p,i,true):`<button class="pc slot ${D.dis.tarjeta}" data-t="nuevo" aria-label="Agregar producto ${i+1}"><div class="pimg shape-${D.dis.forma}"><span class="ph">${ic('plus')}</span></div><div class="pn">Espacio libre</div><div class="pp">Tocá para cargar</div></button>`}h+='</div></div>'}
  else{const v=s.prods.filter(p=>p.activo!==false&&p.nombre);
   h+=v.length?`<div class="rowh"><span>Deslizá o usá las flechas</span><span class="arr"><button data-t="sc" data-v="-1" aria-label="Anteriores">‹</button><button data-t="sc" data-v="1" aria-label="Siguientes">›</button></span></div><div class="tgrid" style="--w:${D.dis.cols===1?'78%':'44%'}"><div class="ttrack">${v.map((p,i)=>cardProd(p,i,false)).join('')}</div></div>`:`<div class="card empty">${ic('bag')}<b>${D.sec.every(x=>!x.prods.length)?'La tienda está en preparación':'Todavía no hay productos acá'}</b>Pronto vas a poder elegir tus productos desde esta pantalla.</div>`}
  if(modoCli()&&n)h+=`<button class="cartbar" data-t="carrito"><span>${ic('bag')} Ver carrito · ${n} ${n===1?'producto':'productos'}</span><b>${money(totalCarrito().sub)}</b></button>`;
- h+=`<small class="vers">Versión 10</small>`;
+ h+=`<small class="vers">Versión 11</small>`;
  if(!ADMIN)h+=`<div class="adm-link"><button data-t="admin" aria-label="Acceso para el administrador">${ic('lock')} Acceso administrador</button></div>`;
  el.innerHTML=h;montarCarr()}
 /* -------- hoja deslizable genérica -------- */
@@ -1503,8 +1508,8 @@ async function entrarAdmin(){const a=($('pin1')||{}).value||'',crear=!pinActual(
  if(!/^\d{4,8}$/.test(a))return toast('El PIN tiene entre 4 y 8 números.');
  if(crear){if(a!==($('pin2')||{}).value)return toast('Los PIN no coinciden.');const salt=newId();T.pin={salt,hash:await hpin(a,salt)};guardarT()}
  else{const p=pinActual();if(await hpin(a,p.salt)!==p.hash){if(++fallos>=5){bloqueo=Date.now()+30000;fallos=0}return toast('PIN incorrecto.')}}
- fallos=0;ADMIN=true;PREVIA=false;try{sessionStorage.setItem('reparto-admin','1')}catch{}cerrarModales();pintarTienda();toast('Modo administrador activado.')}
-function salirAdmin(){ADMIN=false;PREVIA=false;try{sessionStorage.removeItem('reparto-admin')}catch{}cerrarModales();pintarTienda()}
+ fallos=0;ADMIN=true;PREVIA=false;try{SS.setItem('reparto-admin','1')}catch{}cerrarModales();pintarTienda();toast('Modo administrador activado.')}
+function salirAdmin(){ADMIN=false;PREVIA=false;try{SS.removeItem('reparto-admin')}catch{}cerrarModales();pintarTienda()}
 const nuevoProd=()=>({id:newId(),nombre:'',desc:'',precio:0,img:'',activo:true,vars:[{id:newId(),n:'Único',stock:5,precio:null}]});
 function abrirEditor(pid){const s=T.sec[tSec];ED=pid?JSON.parse(JSON.stringify(s.prods.find(p=>p.id===pid))):nuevoProd();ED._nuevo=!pid;ED._sec=tSec;pintarEditor();abrirT()}
 const PRESET={'Chico · Mediano · Grande':['Chico','Mediano','Grande'],'S · M · L · XL':['S','M','L','XL'],'Único':['Único']};
@@ -1523,6 +1528,18 @@ function guardarProd(){const E=ED;if(E.nombre.trim().length<2)return toast('Falt
  const limpio={id:E.id,nombre:E.nombre.trim(),desc:E.desc.trim(),precio:+E.precio||0,img:E.img,activo:E.activo!==false,vars:E.vars.map(v=>({id:v.id,n:(v.n||'Único').trim()||'Único',stock:Math.max(0,Math.floor(+v.stock)||0),precio:v.precio===''||v.precio==null?null:+v.precio}))};
  for(const s of T.sec){const i=s.prods.findIndex(p=>p.id===E.id);if(i>=0){if(s===dest){s.prods[i]=limpio;ED=null;guardarT();cerrarModales();pintarTienda();return toast('Producto guardado.')}s.prods.splice(i,1)}}
  dest.prods.push(limpio);ED=null;guardarT();cerrarModales();tSec=lim;pintarTienda();toast('Producto guardado.')}
+const refrescarMarca=()=>{const pm=$('paneMarca');if(pm)pm.innerHTML=marcaHTML();else pintarPanel();pintarTienda()};
+function estPub(){switch(PST.estado){case'ok':return`✔ En el sitio hay un catálogo publicado${PST.ts?' (generado el '+new Date(PST.ts).toLocaleString('es-AR')+')':''}, con ${PST.n} productos.`;case'nofile':return`✖ No se encontró catalogo.json en el sitio (error ${PST.code}). Revisá que el archivo se llame exactamente <b>catalogo.json</b> y esté en la misma carpeta que index.html, y que ya hayas hecho Push y terminado el despliegue.`;case'danado':return'✖ Se encontró catalogo.json, pero no se puede leer. Descargalo de nuevo desde la app y reemplazalo.';case'red':return'✖ No se pudo consultar el sitio (¿sin conexión?).';case'file':return'Abriste la app como archivo: el catálogo publicado solo se consulta cuando la app está en el sitio web.';default:return'Consultando…'}}
+function cargarPub(){if(location.protocol==='file:'){PST={estado:'file'};return}
+ fetch('catalogo.json?t='+Date.now(),{cache:'no-store'}).then(async r=>{if(!r.ok){PST={estado:'nofile',code:r.status};return}
+  let j=null;try{j=await r.json()}catch{}
+  if(!j||!j.sec){PST={estado:'danado'};return}
+  PUB=normT(j);PST={estado:'ok',n:PUB.sec.reduce((x,q)=>x+q.prods.length,0),ts:+j.pub||0};pintarTienda();aplicarMarca();aplicarUiPub()}).catch(()=>{PST={estado:'red'}}).finally(()=>{if(ADMIN&&aTab==='publicar'&&$('tModal').classList.contains('on'))pintarPanel()})}
+function marcaHTML(){return `<div class="card"><h3>Nombre e ícono de la app</h3><label class="fld">Nombre de la app<input data-f="marca.nombre" maxlength="24" value="${esc(T.marca.nombre)}"></label><label class="fld">Subtítulo (opcional)<input data-f="marca.sub" maxlength="40" value="${esc(T.marca.sub)}"></label>
+  <div class="row" style="align-items:center;margin-top:12px"><span class="logoprev">${T.marca.logo?`<img src="${T.marca.logo}" alt="">`:'<svg viewBox="0 0 24 24" fill="#fff">'+MARK0+'</svg>'}</span><button class="btn" data-t="logo">${ic('image')}Subir ícono o isotipo</button>${T.marca.logo?'<button class="btn" data-t="logoquitar">Quitar</button>':''}</div>
+  <p class="sub" style="margin:10px 0 0">Usá una imagen cuadrada, mejor PNG con fondo transparente. Se ve arriba en la app, en la pestaña del navegador y al instalarla. Para que también lo vean tus clientes, publicá el catalogo.json.</p></div>
+  <div class="card"><h3>Funciones de este teléfono</h3><label class="fld"><span><input type="checkbox" data-fn="turnos" ${FN.turnos?'checked':''} style="width:auto;margin-right:8px">Agenda de turnos (citas aparte del reparto)</span></label><label class="fld">Nombre de esa sección<input data-fn="turnosNombre" maxlength="14" value="${esc(FN.turnosNombre)}"></label>
+  <p class="sub" style="margin:8px 0 0">Sirve para turnos que van a tu casa o local (por ejemplo, manicura). Es independiente de «Reparto»: los turnos no se mezclan con las entregas de productos.</p></div>`}
 function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],['marca','Marca y funciones'],['pagos','Pagos y envío'],['publicar','Publicar'],['seg','Seguridad']];
  let b='';
  if(tab==='disenio')b=`<div class="card"><h3>Forma de las imágenes</h3><div class="seg formas">${FORMAS.map(([k,n])=>`<button class="${d.forma===k?'on':''}" data-t="forma" data-v="${k}"><span class="mini shape-${k}"></span>${n}</button>`).join('')}</div>
@@ -1531,11 +1548,7 @@ function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],
   <label class="fld" style="margin-top:14px"><span><input type="checkbox" data-f="dis.stock" ${d.stock?'checked':''} style="width:auto;margin-right:8px">Mostrar «Quedan pocas» y la cantidad disponible</span></label>
   <label class="fld">Nombre de la tienda<input data-f="cfg.nombre" value="${esc(c.nombre)}" maxlength="40"></label><label class="fld">Moneda<input data-f="cfg.moneda" value="${esc(c.moneda)}" maxlength="4"></label></div>
   <p class="sub">Los colores, la tipografía y el fondo se cambian en el menú del engranaje de arriba → Apariencia.</p>`;
- else if(tab==='marca')b=`<div class="card"><h3>Nombre e ícono de la app</h3><label class="fld">Nombre de la app<input data-f="marca.nombre" maxlength="24" value="${esc(T.marca.nombre)}"></label><label class="fld">Subtítulo (opcional)<input data-f="marca.sub" maxlength="40" value="${esc(T.marca.sub)}"></label>
-  <div class="row" style="align-items:center;margin-top:12px"><span class="logoprev">${T.marca.logo?`<img src="${T.marca.logo}" alt="">`:'<svg viewBox="0 0 24 24" fill="#fff">'+MARK0+'</svg>'}</span><button class="btn" data-t="logo">${ic('image')}Subir ícono o isotipo</button>${T.marca.logo?'<button class="btn" data-t="logoquitar">Quitar</button>':''}</div>
-  <p class="sub" style="margin:10px 0 0">Usá una imagen cuadrada, mejor PNG con fondo transparente. Se ve arriba en la app, en la pestaña del navegador y al instalarla. Para que también lo vean tus clientes, publicá el catalogo.json.</p></div>
-  <div class="card"><h3>Funciones de este teléfono</h3><label class="fld"><span><input type="checkbox" data-fn="turnos" ${FN.turnos?'checked':''} style="width:auto;margin-right:8px">Agenda de turnos (citas aparte del reparto)</span></label><label class="fld">Nombre de esa sección<input data-fn="turnosNombre" maxlength="14" value="${esc(FN.turnosNombre)}"></label>
-  <p class="sub" style="margin:8px 0 0">Sirve para turnos que van a tu casa o local (por ejemplo, manicura). Es independiente de «Reparto»: los turnos no se mezclan con las entregas de productos.</p></div>`;
+ else if(tab==='marca')b=marcaHTML();
  else if(tab==='pagos')b=`<div class="card"><h3>WhatsApp del comercio</h3><label class="fld">Número con código de país (ej.: 5492944123456)<input data-f="cfg.wa" inputmode="tel" value="${esc(c.wa)}"></label><p class="sub">Acá llegan los pedidos.</p></div>
   <div class="card"><h3>Medios de pago</h3><label class="fld"><span><input type="checkbox" data-f="cfg.pEfec" ${c.pEfec?'checked':''} style="width:auto;margin-right:8px">Efectivo</span></label><label class="fld"><span><input type="checkbox" data-f="cfg.pTransf" ${c.pTransf?'checked':''} style="width:auto;margin-right:8px">Transferencia</span></label>
   <label class="fld">Alias<input data-f="cfg.alias" value="${esc(c.alias)}"></label><label class="fld">CBU / CVU<input data-f="cfg.cbu" inputmode="numeric" value="${esc(c.cbu)}"></label><label class="fld">Titular<input data-f="cfg.titular" value="${esc(c.titular)}"></label>
@@ -1543,15 +1556,17 @@ function pintarPanel(){const c=T.cfg,d=T.dis,tab=aTab,tb=[['disenio','Diseño'],
   <div class="card"><h3>Entrega</h3><label class="fld"><span><input type="checkbox" data-f="cfg.retiro" ${c.retiro?'checked':''} style="width:auto;margin-right:8px">Retiro en el local</span></label><label class="fld">Dirección del local<input data-f="cfg.retiroDir" value="${esc(c.retiroDir)}"></label>
   <label class="fld"><span><input type="checkbox" data-f="cfg.envio" ${c.envio?'checked':''} style="width:auto;margin-right:8px">Envío a domicilio</span></label><div class="g3" style="grid-template-columns:1fr 1fr"><label class="fld">Costo de envío<input data-f="cfg.envioCosto" type="number" inputmode="numeric" min="0" value="${c.envioCosto}"></label><label class="fld">Gratis desde<input data-f="cfg.envioGratis" type="number" inputmode="numeric" min="0" value="${c.envioGratis}"></label></div></div>`;
  else if(tab==='publicar')b=`<div class="card"><h3>Cómo ven la tienda tus clientes</h3><p class="sub" style="margin:0 0 10px">Lo que editás se guarda en este teléfono. Para que lo vean tus clientes, descargá el catálogo y subí el archivo <b>catalogo.json</b> junto a la app (en GitHub Pages: reemplazá el archivo y hacé Commit y Push). En un minuto lo ven todos.</p>
-  <button class="btn pri big" data-t="descargar">${ic('down')}Descargar catalogo.json</button><button class="btn big" data-t="importar" style="margin-top:8px">Cargar un catalogo.json</button>${PUB?'<p class="sub" style="margin:10px 0 0">✔ Hay un catálogo publicado en el sitio.</p>':'<p class="sub" style="margin:10px 0 0">Todavía no hay catalogo.json publicado: los clientes ven lo que hay en su propio teléfono.</p>'}</div>
+  <button class="btn pri big" data-t="descargar">${ic('down')}Descargar catalogo.json</button><button class="btn big" data-t="importar" style="margin-top:8px">Cargar un catalogo.json</button></div>
+  <div class="card"><h3>Lo que ven tus clientes ahora</h3><p class="sub" style="margin:0 0 8px">${estPub()}</p><p class="sub" style="margin:0 0 10px;word-break:break-all">Archivo consultado: ${esc(new URL('catalogo.json',location.href).href)}</p>
+  <button class="btn big" data-t="recheck">Volver a consultar el sitio</button><button class="btn big" data-t="vpub" style="margin-top:8px">Ver lo publicado como cliente</button><button class="btn big" data-t="usarpub" style="margin-top:8px">Usar lo publicado como mi catálogo</button><p class="sub" style="margin:10px 0 0">Ojo: como administrador, la pestaña Tienda te muestra <b>tu borrador de este teléfono</b>, no lo publicado. Para ver lo que ven los clientes usá «Ver lo publicado como cliente».</p></div>
   <div class="card"><h3>Ejemplos y limpieza</h3><div class="row"><button class="btn" data-t="ejemplos">Cargar productos de ejemplo</button><button class="btn" data-t="vaciar" style="color:var(--bad)">Vaciar catálogo</button></div></div>`;
  else b=`<div class="card"><h3>Cambiar el PIN</h3><label class="fld">PIN nuevo (4 a 8 números)<input id="pinN" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><button class="btn pri" data-t="cambiarpin" style="margin-top:12px">Guardar PIN nuevo</button><p class="sub" style="margin:10px 0 0">Ojo: el PIN protege la edición desde la app. Lo que ven los clientes solo cambia cuando vos publicás un catalogo.json nuevo.</p></div><button class="btn big" data-t="salir">Salir del modo administrador</button>`;
  sheet('Ajustes de la tienda',`<div class="tabs-s" role="tablist">${tb.map(([k,n])=>`<button class="${tab===k?'on':''}" data-t="atab" data-v="${k}">${n}</button>`).join('')}</div>${b}`)}
 function setPath(o,p,v){const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v}
-const descargar=()=>{const blob=new Blob([JSON.stringify({v:1,cfg:T.cfg,dis:T.dis,sec:T.sec,pin:T.pin,marca:T.marca,ui:uiPublicable()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Descargado: subí catalogo.json junto a la app.')};
+const descargar=()=>{const blob=new Blob([JSON.stringify({v:1,cfg:T.cfg,dis:T.dis,sec:T.sec,pin:T.pin,marca:T.marca,ui:uiPublicable(),pub:Date.now()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalogo.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Descargado: subí catalogo.json junto a la app.')};
 /* -------- eventos -------- */
 const tEl=$('tienda'),tS=$('tSheet'),fFoto=$('tFile'),fCam=$('tCam'),fJson=$('tJson');
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b||(!tEl.contains(b)&&!tS.contains(b)))return;const k=b.dataset.t,v=b.dataset.v;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]');if(!b||(!tEl.contains(b)&&!tS.contains(b)&&!(PM&&PM.contains(b))))return;const k=b.dataset.t,v=b.dataset.v;
  switch(k){
   case'sec':tSec=+b.dataset.i;pintarTienda();break;
   case'prod':abrirProd(b.dataset.pid);break;
@@ -1571,12 +1586,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
   case'copiar':try{await navigator.clipboard.writeText(v);toast('Copiado.')}catch{toast('No se pudo copiar.')}break;
   case'cerrar':cerrarModales();break;
   case'sc':mover(+v);break;
-  case'logo':$('tLogo').click();break;case'logoquitar':T.marca.logo='';guardarT();pintarPanel();pintarTienda();break;
+  case'logo':$('tLogo').click();break;case'logoquitar':T.marca.logo='';guardarT();refrescarMarca();break;
   case'admin':ADMIN?(pintarPanel(),abrirT()):(pintarPin(),abrirT());break;
   case'entrar':entrarAdmin();break;
   case'salir':salirAdmin();break;
   case'panel':pintarPanel();abrirT();break;
-  case'previa':PREVIA=!PREVIA;pintarTienda();break;
+  case'previa':PREVIA=!PREVIA;PVP=false;pintarTienda();break;
+  case'vpub':if(!PUB)return toast('Todavía no hay un catalogo.json publicado en el sitio.');PREVIA=true;PVP=true;cerrarModales();pintarTienda();toast('Estás viendo lo PUBLICADO: lo mismo que ven tus clientes.');break;
+  case'usarpub':if(!PUB)return toast('Todavía no hay un catalogo.json publicado en el sitio.');if(!confirm('Esto reemplaza tu catálogo en este teléfono por el que está publicado en el sitio. ¿Seguir?'))break;{const p=JSON.parse(JSON.stringify(PUB));T=normT({...p,pin:T.pin||p.pin});guardarT();pintarTienda();pintarPanel();toast('Listo: ahora editás a partir del catálogo publicado.')}break;
+  case'recheck':PST={estado:'cargando'};cargarPub();toast('Consultando el sitio…');break;
   case'atab':aTab=v;pintarPanel();break;
   case'forma':T.dis.forma=v;guardarT();pintarPanel();pintarTienda();break;
   case'tarj':T.dis.tarjeta=v;guardarT();pintarPanel();pintarTienda();break;
@@ -1597,17 +1615,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-t]')
   case'cambiarpin':{const n=($('pinN')||{}).value||'';if(!/^\d{4,8}$/.test(n))return toast('El PIN tiene entre 4 y 8 números.');const salt=newId();T.pin={salt,hash:await hpin(n,salt)};guardarT();toast('PIN actualizado. Descargá un catalogo.json nuevo para usarlo en otros teléfonos.');break}
  }});
 tEl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pc[data-t]')){e.preventDefault();e.target.click()}});
-tS.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.fn){FN[t.dataset.fn]=t.type==='checkbox'?t.checked:t.value;try{localStorage.setItem('reparto-func',JSON.stringify(FN))}catch{}aplicarFn()}
+const onInT=e=>{const t=e.target;
+ if(t.dataset.fn){FN[t.dataset.fn]=t.type==='checkbox'?t.checked:t.value;try{LS.setItem('reparto-func',JSON.stringify(FN))}catch{}aplicarFn()}
  else if(t.dataset.f){let v=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;setPath(T,t.dataset.f,v);guardarT();pintarTienda()}
  else if(t.dataset.pf&&ED){const k=t.dataset.pf;if(k==='precio')ED.precio=+t.value||0;else if(k==='_sec')ED._sec=+t.value;else if(k==='activo')ED.activo=t.value==='1';else ED[k]=t.value}
  else if(t.dataset.vi!==undefined&&ED){const v=ED.vars[+t.dataset.vi],k=t.dataset.vk;v[k]=k==='n'?t.value:t.value}
- else if(t.dataset.ck){CK_[t.dataset.ck]=t.value}});
+ else if(t.dataset.ck){CK_[t.dataset.ck]=t.value}};
+tS.addEventListener('input',onInT);const PM=$('paneMarca');if(PM){PM.innerHTML=marcaHTML();PM.addEventListener('input',onInT)}
 fFoto.onchange=fCam.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ED)return;try{ED.img=await leerImagen(f);pintarEditor()}catch{toast('No se pudo leer esa imagen.')}};
-$('tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{T.marca.logo=await leerLogo(f);guardarT();pintarPanel();pintarTienda();toast('Ícono actualizado.')}catch{toast('No se pudo leer esa imagen.')}};
+$('tLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{T.marca.logo=await leerLogo(f);guardarT();refrescarMarca();toast('Ícono actualizado.')}catch{toast('No se pudo leer esa imagen.')}};
 fJson.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.sec)throw 0;const pin=T.pin;T=normT(j);if(!T.pin)T.pin=pin;guardarT();pintarPanel();pintarTienda();toast('Catálogo cargado.')}catch{toast('Ese archivo no es un catálogo válido.')}};
 /* catálogo publicado en el sitio (lo que ven los clientes) */
-try{if(location.protocol!=='file:')fetch('catalogo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.sec){PUB=normT(j);pintarTienda();aplicarMarca();aplicarUiPub()}}).catch(()=>{})}catch{}
+cargarPub();
 window.__setPub=j=>{PUB=normT(j);pintarTienda();aplicarMarca();aplicarUiPub()};
 aplicarRol(true);pintarTienda();aplicarFn();
 
